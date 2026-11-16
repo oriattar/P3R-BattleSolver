@@ -1,0 +1,9 @@
+# Editor / dev environment
+.vscode/
+.devcontainer/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
