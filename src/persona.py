@@ -1,0 +1,27 @@
+
+STR = 0
+MAG = 1
+END = 2
+AGI = 3
+LUC = 4
+
+class Persona:
+    def __init__(self, name,stats,skills):
+        self.name = name
+        self.stats = stats
+        self.skills = skills
+
+    def get_stat(self, stat):
+        if stat not in [STR, MAG, END, AGI, LUC]:
+            raise ValueError(f"Invalid stat: {stat}")
+        return self.stats[stat]
+
+    def __str__(self):
+        labels = ["STR", "MAG", "END", "AGI", "LUC"]
+        stats = " ".join(f"{label} {value}" for label, value in zip(labels, self.stats))
+        lines = [f"{self.name}  [{stats}]"]
+        lines += [f"  - {skill}" for skill in self.skills]
+        return "\n".join(lines)
+
+    def get_agility(self): #should be used to determine turn order in battle
+        return self.get_stat(AGI)

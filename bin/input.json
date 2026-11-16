@@ -1,0 +1,40 @@
+{
+  "personas": [
+    {
+      "name": "Orpheus",
+      "stats": [3, 2, 2, 2, 1],
+      "skills": ["Agi", "Bash"]
+    },
+    {
+      "name": "Pixie",
+      "stats": [2, 4, 2, 3, 2],
+      "skills": ["Zio", "Garu"]
+    },
+    {
+      "name": "Jack Frost",
+      "stats": [5, 7, 5, 6, 4],
+      "skills": ["Bufu", "Single Shot"]
+    }
+  ],
+  "party": [
+    {
+      "name": "Yukari",
+      "persona": "Io",
+      "stats": [3, 5, 3, 4, 3],
+      "skills": ["Garu"]
+    },
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [5, 3, 4, 3, 3],
+      "skills": ["Agi", "Power Slash"]
+    },
+    {
+      "name": "Akihiko",
+      "persona": "Polydeuces",
+      "stats": [6, 3, 4, 4, 2],
+      "skills": ["Zio", "Sonic Punch"]
+    }
+  ],
+  "enemies": ["Adamant Beetle", "Venus Eagle", "Wondrous Magus"]
+}
