@@ -7,6 +7,8 @@ MAX_PERSONAS = 12
 MAX_ENEMIES = 5
 NUM_OF_STATS = 5
 MAX_SKILLS = 8
+ADVANTAGE_VALUES = (1, 0, -1)  # 1 = SEES advantage, 0 = no advantage, -1 = Shadow advantage
+ENEMY_AGI = 5  # enemy-data.json stats are [HP, SP, St, Ma, En, Ag, Lu]
 
 class Parser:
 
@@ -28,6 +30,7 @@ class Parser:
         return {
             "name": en_name,
             "resistances": utils._decode(raw["resists"], utils.ELEMENTS),
+            "agility": raw["stats"][ENEMY_AGI],
         }
 
     def get_skill_by_name(self, sk_name):
@@ -60,6 +63,10 @@ class Parser:
             raise ValueError(f"Invalid input: 'party' must be a list of up to {MAX_PARTY_MEMBERS} members.")
         if "enemies" not in data or not isinstance(data["enemies"], list):
             raise ValueError("Invalid input: 'enemies' must be a list.")
+        # bool is a subclass of int in Python, so exclude true/false explicitly
+        if ("advantage" not in data or isinstance(data["advantage"], bool)
+                or data["advantage"] not in ADVANTAGE_VALUES):
+            raise ValueError("Invalid input: 'advantage' must be 1 (SEES), 0 (none) or -1 (Shadow).")
 
         # Validate the number of personas, party members, and enemies
         if len(data["personas"]) > MAX_PERSONAS or len(data["personas"]) <= 0:

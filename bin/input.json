@@ -1,40 +1,51 @@
 {
   "personas": [
     {
-      "name": "Orpheus",
-      "stats": [3, 2, 2, 2, 1],
-      "skills": ["Agi", "Bash"]
+      "name": "High Pixie",
+      "stats": [11, 20, 10, 13, 13],
+      "skills": ["Arrow Rain", "Mabufu", "Media", "Bufula", "Tarukaja", "Dodge Wind"]
     },
     {
-      "name": "Pixie",
-      "stats": [2, 4, 2, 3, 2],
-      "skills": ["Zio", "Garu"]
+      "name": "Hua Po",
+      "stats": [8, 21, 13, 17, 11],
+      "skills": ["Maragi", "Baisudi", "Rakunda", "Agilao", "Resist Freeze", "Fire Boost"]
     },
     {
-      "name": "Jack Frost",
-      "stats": [5, 7, 5, 6, 4],
-      "skills": ["Bufu", "Single Shot"]
+      "name": "Captain Kidd",
+      "stats": [14, 8, 16, 12, 11],
+      "skills": ["Mazio", "Assault Dive", "Elec Driver", "Tarukaja", "Shock Boost", "Zionga", "Swift Strike"]
+    },
+    {
+      "name": "Sandman",
+      "stats": [13, 13, 15, 15, 20],
+      "skills": ["Garula", "Tentarafoo", "Null Confuse", "Agilao", "Confuse Boost", "Resist Elec"]
+    },
+    {
+      "name": "Principality",
+      "stats": [11, 13, 7, 12, 12],
+      "skills": ["Hama", "Kouha", "Holy Arrow", "Recarm", "Dodge Elec", "Mahama"]
     }
   ],
   "party": [
     {
       "name": "Yukari",
       "persona": "Io",
-      "stats": [3, 5, 3, 4, 3],
-      "skills": ["Garu"]
+      "stats": [14, 22, 7, 14, 14],
+      "skills": ["Garu", "Dia", "Patra", "Pulinpa", "Media", "Magaru", "Sukunda", "Diarama"]
     },
     {
       "name": "Junpei",
       "persona": "Hermes",
-      "stats": [5, 3, 4, 3, 3],
-      "skills": ["Agi", "Power Slash"]
+      "stats": [22, 7, 14, 22, 7],
+      "skills": ["Power Slash", "Agi", "Bash", "Rakukaja", "Vacuum Slash", "Counter", "Assault Dive"]
     },
     {
       "name": "Akihiko",
       "persona": "Polydeuces",
-      "stats": [6, 3, 4, 4, 2],
-      "skills": ["Zio", "Sonic Punch"]
+      "stats": [17, 14, 13, 16, 10],
+      "skills": ["Zio", "Dia", "Sonic Punch", "Mazio", "Tarunda", "Shock Boost", "Sukukaja"]
     }
   ],
-  "enemies": ["Adamant Beetle", "Venus Eagle", "Wondrous Magus"]
+  "enemies": ["Steel Gigas", "Jealous Cupid", "Maniacal Book", "Dark Eagle"],
+  "advantage": 1
 }

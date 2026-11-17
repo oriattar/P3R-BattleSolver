@@ -44,3 +44,17 @@ def convert(code):
     if code not in ELEM_DECODE:
         raise ValueError(f"Unknown element code: {code}")
     return ELEM_DECODE[code]
+
+def find_fastest(actors):
+    if len(actors) == 0:
+        return None
+    
+    maxAgility = actors[0].get_agility()
+    fastest = actors[0]
+    
+    for actor in actors:
+        if actor.get_agility() > maxAgility:
+            maxAgility = actor.get_agility()
+            fastest = actor
+    actors.remove(fastest)
+    return fastest

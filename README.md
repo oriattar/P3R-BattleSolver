@@ -24,7 +24,7 @@ The program reads its input from `bin/input.json`. The path is relative, so run 
 
 ## Input format
 
-The input is a JSON object with three keys: `personas`, `party` and `enemies`.
+The input is a JSON object with four keys: `personas`, `party`, `enemies` and `advantage`.
 
 ### `personas`
 
@@ -66,12 +66,32 @@ The party member `name` must be one of the following. Each one sets the element 
 
 A list of **1 to 5** enemy names (strings).
 
+### `advantage`
+
+Which side has the advantage at the start of the battle. Must be one of these integers:
+
+| Value | Meaning          |
+|-------|------------------|
+| `1`   | SEES advantage   |
+| `0`   | No advantage     |
+| `-1`  | Shadow advantage |
+
+The advantage decides the turn order:
+
+- **SEES advantage:** every SEES member acts first, fastest (highest AGI) first, then every Shadow, fastest first.
+- **No advantage:** everyone acts in a single order by AGI, from highest to lowest.
+- **Shadow advantage:** every Shadow acts first, then every SEES member, each side fastest first.
+
+A SEES member's AGI comes from their equipped persona's `stats`. A Shadow's AGI comes from `data/enemy-data.json`.
+
 ## Name rules
 
 Names must match the data files exactly, including capitalization and spacing:
 
 - Skill names must match a skill's name in `data/skill-data.json`, for example `"Agi"` or `"Power Slash"`.
-- Enemy names must match a key in `data/enemy-data.json`, for example `"Adamant Beetle"`.
+- Enemy names must match a key in `data/enemy-data.json`, for example `"Steel Gigas"`.
+
+For the puzzle to be solvable, every enemy needs at least one weakness that some skill or normal attack in the input can hit. Some enemies, such as `"Adamant Beetle"`, have no weaknesses at all and can never be knocked down.
 
 ## Example
 
@@ -79,37 +99,38 @@ Names must match the data files exactly, including capitalization and spacing:
 {
   "personas": [
     {
-      "name": "Orpheus",
-      "stats": [3, 2, 2, 2, 1],
-      "skills": ["Agi", "Bash"]
+      "name": "High Pixie",
+      "stats": [11, 20, 10, 13, 13],
+      "skills": ["Arrow Rain", "Mabufu", "Media", "Bufula"]
     },
     {
-      "name": "Pixie",
-      "stats": [2, 4, 2, 3, 2],
-      "skills": ["Zio", "Garu"]
+      "name": "Hua Po",
+      "stats": [8, 21, 13, 17, 11],
+      "skills": ["Maragi", "Agilao", "Fire Boost"]
     }
   ],
   "party": [
     {
       "name": "Yukari",
       "persona": "Io",
-      "stats": [3, 5, 3, 4, 3],
-      "skills": ["Garu"]
+      "stats": [14, 22, 7, 14, 14],
+      "skills": ["Garu", "Dia", "Magaru"]
     },
     {
       "name": "Junpei",
       "persona": "Hermes",
-      "stats": [5, 3, 4, 3, 3],
-      "skills": ["Agi", "Power Slash"]
+      "stats": [22, 7, 14, 22, 7],
+      "skills": ["Power Slash", "Agi", "Bash"]
     },
     {
       "name": "Akihiko",
       "persona": "Polydeuces",
-      "stats": [6, 3, 4, 4, 2],
-      "skills": ["Zio", "Sonic Punch"]
+      "stats": [17, 14, 13, 16, 10],
+      "skills": ["Zio", "Sonic Punch", "Mazio"]
     }
   ],
-  "enemies": ["Adamant Beetle", "Venus Eagle"]
+  "enemies": ["Steel Gigas", "Jealous Cupid", "Maniacal Book", "Dark Eagle"],
+  "advantage": 1
 }
 ```
 

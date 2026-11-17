@@ -17,6 +17,12 @@ PartyBasicAttackDict = {
     "Shinjiro": Skill("Normal Attack", "Slash", "1 foe", 0)
 }
 
+Adv = {
+    1: "SEES advantage",
+    0: "None",
+    -1: "Shadow advantage"
+}
+
 class Loader:
 
     def __init__(self,parser):
@@ -61,9 +67,9 @@ class Loader:
         enemies = []
         for enemy_name in self.input_data["enemies"]:
             enemy_data = self.parser.get_enemy_by_name(enemy_name)
-            e = Shadow(enemy_data["name"], enemy_data["resistances"])
+            e = Shadow(enemy_data["name"], enemy_data["resistances"], enemy_data["agility"])
             enemies.append(e)
         return enemies
     
     def create_init_state(self):
-        return State(self.load_protagonist(), self.load_party(), self.load_enemies())
+        return State(self.load_protagonist(), self.load_party(), self.load_enemies(), Adv[self.input_data["advantage"]])
