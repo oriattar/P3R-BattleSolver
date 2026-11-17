@@ -1,16 +1,15 @@
 class State:
-    def __init__(self, personas, party, enemies):
-        self.personas = personas
+    def __init__(self, protagonist, party, enemies):
+        self.protagonist = protagonist
         self.party = party
         self.enemies = enemies
 
     def __str__(self):
-        lines = ["=== Personas ==="]
-        lines += [str(p) for p in self.personas]
+        lines = ["=== Protagonist ===  (* = equipped persona)"]
+        lines.append(str(self.protagonist))
 
         lines.append("\n=== Party ===")
-        for member_name, persona in self.party.items():
-            lines.append(f"{member_name} -> {persona}")
+        lines += [str(character) for character in self.party.values()]
 
         lines.append("\n=== Enemies ===")
         lines += [str(e) for e in self.enemies]
