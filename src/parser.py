@@ -9,6 +9,15 @@ NUM_OF_STATS = 5
 MAX_SKILLS = 8
 ADVANTAGE_VALUES = (1, 0, -1)  # 1 = SEES advantage, 0 = no advantage, -1 = Shadow advantage
 ENEMY_AGI = 5  # enemy-data.json stats are [HP, SP, St, Ma, En, Ag, Lu]
+INPUT_PATH = "bin/input.json"
+
+
+class InputError(ValueError):
+    """The input file breaks one of the input rules (see README.md)."""
+
+    def __init__(self, message):
+        super().__init__(f"Invalid input: {message}")
+
 
 class Parser:
 
@@ -48,58 +57,94 @@ class Parser:
             "cost": raw_cost - 1000 if raw_cost >= 1000 else 0,
         }
 
-    #Method that reads and parses the input JSON file, validating its structure and constraints
-    def _parseInput(self):
-        with open("bin/input.json", "r", encoding="utf-8") as f:
-            input_data = json.load(f)
-            self._validateInput(input_data)
-            return input_data
+    # Reads bin/input.json and validates it. Every input rule is checked here, so the
+    # Loader and the domain classes can assume the data they receive is valid.
+    def _parseInput(self, path=INPUT_PATH):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                input_data = json.load(f)
+        except FileNotFoundError:
+            raise InputError(f"Input file '{path}' not found.") from None
+        except json.JSONDecodeError as e:
+            raise InputError(f"'{path}' is not valid JSON: {e}") from None
 
-    def _validateInput(self,data):
-    # Validate the presence of required keys in the input JSON
-        if "personas" not in data or not isinstance(data["personas"], list):
-            raise ValueError("Invalid input: 'personas' must be a list.")
-        if "party" not in data or not isinstance(data["party"], list) or len(data["party"]) > MAX_PARTY_MEMBERS:
-            raise ValueError(f"Invalid input: 'party' must be a list of up to {MAX_PARTY_MEMBERS} members.")
-        if "enemies" not in data or not isinstance(data["enemies"], list):
-            raise ValueError("Invalid input: 'enemies' must be a list.")
-        # bool is a subclass of int in Python, so exclude true/false explicitly
-        if ("advantage" not in data or isinstance(data["advantage"], bool)
-                or data["advantage"] not in ADVANTAGE_VALUES):
-            raise ValueError("Invalid input: 'advantage' must be 1 (SEES), 0 (none) or -1 (Shadow).")
+        self._validateInput(input_data)
+        return input_data
 
-        # Validate the number of personas, party members, and enemies
-        if len(data["personas"]) > MAX_PERSONAS or len(data["personas"]) <= 0:
-            raise ValueError(f"Invalid input: 'personas' can have at most {MAX_PERSONAS} entries.")
-        if len(data["party"]) > MAX_PARTY_MEMBERS:
-            raise ValueError(f"Invalid input: 'party' can have at most {MAX_PARTY_MEMBERS} members.")
-        if len(data["enemies"]) > MAX_ENEMIES or len(data["enemies"]) <= 0:
-            raise ValueError(f"Invalid input: 'enemies' can have 1 to {MAX_ENEMIES} entries.")
+    def _validateInput(self, data):
+        if not isinstance(data, dict):
+            raise InputError("the input must be a JSON object.")
 
-        # Validate each party member's structure and constraints
-        for persona in data["personas"]:
-            if "name" not in persona or "stats" not in persona or "skills" not in persona:
-                raise ValueError("Invalid input: each persona must have 'name', 'stats', and 'skills'.")
-            elif not isinstance(persona["stats"], list) or len(persona["stats"]) != NUM_OF_STATS:
-                raise ValueError(f"Invalid input: 'stats' must be a list of {NUM_OF_STATS} elements.")
-            elif not isinstance(persona["skills"], list) or len(persona["skills"]) > MAX_SKILLS:
-                raise ValueError(f"Invalid input: 'skills' must be a list of up to {MAX_SKILLS} elements.")
+        for key in ("personas", "party", "enemies", "advantage"):
+            if key not in data:
+                raise InputError(f"missing required key '{key}'.")
 
-        # Validate each party member's structure and constraints
-        for member in data["party"]:
-            if "name" not in member or "persona" not in member or "stats" not in member or "skills" not in member:
-                raise ValueError("Invalid input: each party member must have 'name', 'persona', 'stats', and 'skills'.")
-            elif not isinstance(member["stats"], list) or len(member["stats"]) != NUM_OF_STATS:
-                raise ValueError(f"Invalid input: 'stats' must be a list of {NUM_OF_STATS} elements.")
-            elif not isinstance(member["skills"], list) or len(member["skills"]) > MAX_SKILLS:
-                raise ValueError(f"Invalid input: 'skills' must be a list of up to {MAX_SKILLS} elements.")
+        # personas (the protagonist's)
+        personas = data["personas"]
+        if not isinstance(personas, list) or not 1 <= len(personas) <= MAX_PERSONAS:
+            raise InputError(f"'personas' must be a list of 1 to {MAX_PERSONAS} personas.")
+        for i, persona in enumerate(personas):
+            self._validate_persona_entry(persona, f"personas[{i}]", ("name", "stats", "skills"))
 
-        # Validate each enemy's structure and constraints
-        for enemy in data["enemies"]:
+        # party
+        party = data["party"]
+        if not isinstance(party, list) or len(party) > MAX_PARTY_MEMBERS:
+            raise InputError(f"'party' must be a list of up to {MAX_PARTY_MEMBERS} members.")
+        seen = set()
+        for i, member in enumerate(party):
+            where = f"party[{i}]"
+            self._validate_persona_entry(member, where, ("name", "persona", "stats", "skills"))
+            name = member["name"]
+            if name == utils.PROTAGONIST_NAME:
+                raise InputError(f"{where}: '{name}' is the protagonist and must not be in 'party'.")
+            if name not in utils.PARTY_MEMBERS:
+                allowed = ", ".join(utils.PARTY_MEMBERS)
+                raise InputError(f"{where}: unknown party member '{name}'. Allowed: {allowed}.")
+            if name in seen:
+                raise InputError(f"{where}: '{name}' appears in 'party' more than once.")
+            seen.add(name)
+            if not isinstance(member["persona"], str) or not member["persona"]:
+                raise InputError(f"{where}.persona must be a non-empty string.")
+
+        # enemies
+        enemies = data["enemies"]
+        if not isinstance(enemies, list) or not 1 <= len(enemies) <= MAX_ENEMIES:
+            raise InputError(f"'enemies' must be a list of 1 to {MAX_ENEMIES} enemy names.")
+        for i, enemy in enumerate(enemies):
             if not isinstance(enemy, str):
-                raise ValueError("Invalid input: each enemy must be a string.")
+                raise InputError(f"enemies[{i}] must be a string.")
+            if enemy not in self.enemies:
+                raise InputError(f"enemies[{i}]: enemy '{enemy}' not found in the enemy data.")
 
+        # advantage (bool is a subclass of int in Python, so exclude true/false explicitly)
+        adv = data["advantage"]
+        if isinstance(adv, bool) or adv not in ADVANTAGE_VALUES:
+            raise InputError("'advantage' must be 1 (SEES), 0 (none) or -1 (Shadow).")
 
+    # Shared checks for a protagonist persona and a party member (both have name/stats/skills).
+    def _validate_persona_entry(self, entry, where, required):
+        if not isinstance(entry, dict):
+            raise InputError(f"{where} must be an object.")
+        for key in required:
+            if key not in entry:
+                raise InputError(f"{where} is missing '{key}'.")
+
+        if not isinstance(entry["name"], str) or not entry["name"]:
+            raise InputError(f"{where}.name must be a non-empty string.")
+
+        stats = entry["stats"]
+        if (not isinstance(stats, list) or len(stats) != NUM_OF_STATS
+                or any(isinstance(s, bool) or not isinstance(s, (int, float)) for s in stats)):
+            raise InputError(f"{where}.stats must be a list of {NUM_OF_STATS} numbers [STR, MAG, END, AGI, LUC].")
+
+        skills = entry["skills"]
+        if not isinstance(skills, list) or len(skills) > MAX_SKILLS:
+            raise InputError(f"{where}.skills must be a list of up to {MAX_SKILLS} skill names.")
+        for j, skill in enumerate(skills):
+            if not isinstance(skill, str):
+                raise InputError(f"{where}.skills[{j}] must be a string.")
+            if skill not in self._skills_by_name:
+                raise InputError(f"{where}.skills[{j}]: skill '{skill}' not found in the skill data.")
 
     
 

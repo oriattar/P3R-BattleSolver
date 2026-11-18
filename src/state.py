@@ -41,6 +41,19 @@ class State:
                 return False
         return True
 
+    #if an enemy cannot be knocked down by the protagonist or any party member, the state is considered dead
+    def is_dead_state(self):
+        knockable = 0
+        for enemy in self.enemies:
+            if self.protagonist.can_knock_down(enemy):
+                knockable += 1
+            else:
+                for member in self.party.values():
+                    if member.can_knock_down(enemy):
+                        knockable += 1
+                        break
+        return knockable != len(self.enemies)
+
 
     def __str__(self):
         lines = ["=== Protagonist ===  (* = equipped persona)"]

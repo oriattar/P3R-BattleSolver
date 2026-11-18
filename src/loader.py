@@ -3,18 +3,13 @@ from persona import Persona
 from skill import Skill
 from shadow import Shadow
 from state import State
+import utils
+from utils import PROTAGONIST_NAME
 
-PROTAGONIST_NAME = "Makoto"
+# Character name -> normal-attack Skill. The roster itself lives in utils so the Parser can validate against it.
 PartyBasicAttackDict = {
-    "Makoto": Skill("Normal Attack", "Slash", "1 foe", 0),
-    "Yukari": Skill("Normal Attack", "Pierce", "1 foe", 0),
-    "Junpei": Skill("Normal Attack", "Slash", "1 foe", 0),
-    "Mitsuru": Skill("Normal Attack", "Pierce", "1 foe", 0),
-    "Akihiko": Skill("Normal Attack", "Strike", "1 foe", 0),
-    "Aigis": Skill("Normal Attack", "Pierce", "1 foe", 0),
-    "Koromaru": Skill("Normal Attack", "Slash", "1 foe", 0),
-    "Ken": Skill("Normal Attack", "Pierce", "1 foe", 0),
-    "Shinjiro": Skill("Normal Attack", "Slash", "1 foe", 0)
+    name: Skill("Normal Attack", element, "1 foe", 0)
+    for name, element in {PROTAGONIST_NAME: utils.PROTAGONIST_ATTACK, **utils.PARTY_MEMBERS}.items()
 }
 
 Adv = {
@@ -51,13 +46,8 @@ class Loader:
 
     def load_party(self):
         party = {}
-        for member in self.input_data["party"]:
-            if member["name"] not in PartyBasicAttackDict:
-                raise ValueError(f"Unknown party member: {member['name']}")
-            if member["name"] == PROTAGONIST_NAME:
-                raise ValueError(f"Protagonist should not be in the party list: {member['name']}")
-            
-            p = Persona(member["persona"], member["stats"], self.load_skills(member["skills"]))
+        for member in self.input_data["party"]:  # already validated by Parser
+            p =Persona(member["persona"], member["stats"], self.load_skills(member["skills"]))
             ch = Character(member["name"], [p], PartyBasicAttackDict[member["name"]])
             party[member["name"]] = ch
 

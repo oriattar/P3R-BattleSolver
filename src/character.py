@@ -16,6 +16,16 @@ class Character:
     def get_normal_attack(self):
         return self.normal_attack
 
+    def can_knock_down(self, target):
+        if target.is_weak_to(self.normal_attack.get_element()):
+            return True
+
+        for persona in self.personas:
+            if persona.can_knock_down(target):
+                return True
+        
+        return False
+
     #string representation of the character
     def __str__(self):
         lines = [f"{self.name}  (Normal Attack: {self.normal_attack.element})"]

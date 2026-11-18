@@ -3,6 +3,21 @@ import utils
 ELEMENTS = ["Slash", "Strike", "Pierce", "Fire", "Ice",
             "Elec", "Wind", "Light", "Dark", "Almighty"]
 
+PROTAGONIST_NAME = "Makoto"
+
+# Each allowed party member -> element of their normal attack (the protagonist is not a party member)
+PARTY_MEMBERS = {
+    "Yukari": "Pierce",
+    "Junpei": "Slash",
+    "Mitsuru": "Pierce",
+    "Akihiko": "Strike",
+    "Aigis": "Pierce",
+    "Koromaru": "Slash",
+    "Ken": "Pierce",
+    "Shinjiro": "Slash",
+}
+PROTAGONIST_ATTACK = "Slash"
+
 CODES = {
     "-": "Normal", "_": "Normal",
     "w": "Weak", "z": "Weak",

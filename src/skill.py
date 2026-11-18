@@ -25,11 +25,15 @@ class Skill:
     def get_cost(self):
         return self.cost
 
+    def get_element(self):
+        return self.element
+    
     def __str__(self):
         return f"{self.name} ({self.element}, {self.targeting}, {self.cost} SP)"
 
     def is_damaging(self):
         return self.element in utils.ELEMENTS
+
     def apply_skill(self, target):
 
         #not implamented yet. irrelevant for now, just return for non-damaging skills. purpose is to hit weakness,

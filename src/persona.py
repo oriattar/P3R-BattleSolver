@@ -25,3 +25,11 @@ class Persona:
 
     def get_agility(self): #should be used to determine turn order in battle
         return self.get_stat(AGI)
+
+    def can_knock_down(self, target):
+        for skill in self.skills:
+            if skill.is_damaging() and target.is_weak_to(skill.get_element()):
+                return True
+        return False
+
+        

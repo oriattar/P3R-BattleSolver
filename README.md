@@ -91,7 +91,24 @@ Names must match the data files exactly, including capitalization and spacing:
 - Skill names must match a skill's name in `data/skill-data.json`, for example `"Agi"` or `"Power Slash"`.
 - Enemy names must match a key in `data/enemy-data.json`, for example `"Steel Gigas"`.
 
-For the puzzle to be solvable, every enemy needs at least one weakness that some skill or normal attack in the input can hit. Some enemies, such as `"Adamant Beetle"`, have no weaknesses at all and can never be knocked down.
+## Dead states
+
+For the puzzle to be solvable, every enemy needs at least one weakness that some skill or normal attack in the input can hit. A state where that is not true is a **dead state**: at least one enemy can never be knocked down, so the goal (every enemy down) can't be reached from it.
+
+An enemy counts as knockable if any SEES member can hit one of its weaknesses with:
+
+- their normal attack, or
+- a damaging skill of **any** of their personas (for the protagonist, all personas in `personas`, not just the equipped one).
+
+Only `Weak` resistances count as weaknesses. Non-damaging skills (ailment, recovery, support, special, passive) never count. SP costs are not considered.
+
+Some enemies, such as `"Adamant Beetle"`, have no weaknesses at all, so any input that includes them is always a dead state.
+
+A dead state is not an input error: the input is still accepted and the initial state is printed. After it, the program prints:
+
+```
+Dead state reached, at least one shadow cannot be knocked down with the current setup.
+```
 
 ## Example
 
@@ -136,4 +153,4 @@ For the puzzle to be solvable, every enemy needs at least one weakness that some
 
 ## Errors
 
-If the input breaks any of these rules, the program stops with a `ValueError` that says which rule was broken.
+The whole input is checked as soon as it is read, before anything is built. If it breaks any of these rules (including an unknown skill, enemy or party member name, or a party member listed twice), the program prints an `Invalid input: ...` message that names the entry and the rule that was broken (for example `party[1].skills[2]: skill 'Agii' not found in the skill data.`), then exits with status 1.
