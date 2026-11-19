@@ -1,4 +1,6 @@
 from math import e
+from re import S
+import random
 
 class Shadow:
 
@@ -8,6 +10,11 @@ class Shadow:
         self.weaknesses = [element for element, code in self.resistances.items() if code == "Weak"]
         self.down = False
         self.agility = agility
+
+    def clone(self):
+        res = Shadow(self.name, self.resistances, self.agility)
+        res.down = self.down
+        return res
 
     def get_agility(self):
         return self.agility
@@ -22,6 +29,14 @@ class Shadow:
         if self.is_weak_to(element):
             self.down = True
 
+    # Mimic shadow's behavior in taking a turn, not actually relevant to the puzzle solving.
+    def take_turn(self, state):
+        targets = list(state.party.keys()) + [state.protagonist.name]
+        target = random.choice(targets)
+        state.push_back_to_turn_order(self)
+
+        return [("Shadow: " + self.name + " attacks " + target + ".\n",state,0)]
+    
     def __str__(self):
             status = "DOWN" if self.down else "standing"
             lines = [f"{self.name}  [{status}]"]

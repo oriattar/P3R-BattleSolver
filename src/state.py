@@ -9,6 +9,7 @@ class State:
         self.party = party
         self.enemies = enemies
         self.advantage = advantage
+        self.is_in_1_more = False
 
         self.turn_order = deque()
         players = [self.protagonist] + list(self.party.values())
@@ -34,6 +35,16 @@ class State:
                 fastest = utils.find_fastest(temp)
                 self.turn_order.append(fastest)
 
+    #state is defined by enemey status, turn order, and 1-more status, other values can use same ref.
+    def clone(self):
+        enemies_clone = [enemy.clone() for enemy in self.enemies]
+        res = State(self.protagonist, self.party, enemies_clone, self.advantage)
+
+        # Copy the turn order, replacing old enemy references with their clones
+        mapping = {id(old): new for old, new in zip(self.enemies, enemies_clone)}
+        res.turn_order = deque(mapping.get(id(a), a) for a in self.turn_order)
+        res.is_in_1_more = self.is_in_1_more
+        return res
 
     def is_goal_state(self):
         for enemy in self.enemies:
@@ -54,6 +65,22 @@ class State:
                         break
         return knockable != len(self.enemies)
 
+    def apply_1_more(self, member):
+        self.turn_order.appendleft(member)
+        self.is_in_1_more = True
+
+    def shift_phase(self,dst):
+        if self.is_in_1_more:
+            self.turn_order.appendleft(dst)
+            self.is_in_1_more = False
+    
+    def push_back_to_turn_order(self, actor):
+        self.turn_order.append(actor)
+
+    #neighbors will be return as a list of tuples (action(str), resulting_state,cost in sp)
+    def generate_neighbors(self):
+        neighbors = []
+        currentActor = self.turn_order.popleft()    
 
     def __str__(self):
         lines = ["=== Protagonist ===  (* = equipped persona)"]

@@ -26,6 +26,12 @@ class Character:
         
         return False
 
+    def take_turn(self, state):
+        pass
+
+
+
+    
     #string representation of the character
     def __str__(self):
         lines = [f"{self.name}  (Normal Attack: {self.normal_attack.element})"]
