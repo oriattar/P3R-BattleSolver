@@ -25,6 +25,9 @@ class Skill:
     def get_cost(self):
         return self.cost
 
+    def get_name(self):
+        return self.name
+
     def get_element(self):
         return self.element
     
@@ -33,24 +36,3 @@ class Skill:
 
     def is_damaging(self):
         return self.element in utils.ELEMENTS
-
-    def apply_skill(self, target):
-
-        #not implamented yet. irrelevant for now, just return for non-damaging skills. purpose is to hit weakness,
-        if not self.is_damaging():
-            return
-        
-        if self.is_single_target():
-            if isinstance(target, Shadow):
-                target.hit_enemy(self.element)
-            else:
-                raise TypeError("Target must be a Shadow instance for single-target skills")
-        elif self.is_aoe():
-            if isinstance(target, list):
-                for t in target:
-                    if isinstance(t, Shadow):
-                        t.hit_enemy(self.element)
-                    else:
-                        raise TypeError("All targets must be Shadow instances for AOE skills")
-            else:
-                raise TypeError("Target must be a list of Shadow instances for AOE skills")

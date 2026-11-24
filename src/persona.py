@@ -16,6 +16,9 @@ class Persona:
             raise ValueError(f"Invalid stat: {stat}")
         return self.stats[stat]
 
+    def get_skills(self):
+        return self.skills
+    
     def __str__(self):
         labels = ["STR", "MAG", "END", "AGI", "LUC"]
         stats = " ".join(f"{label} {value}" for label, value in zip(labels, self.stats))

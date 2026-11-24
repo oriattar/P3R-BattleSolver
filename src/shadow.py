@@ -25,17 +25,23 @@ class Shadow:
     def is_down(self):
         return self.down
     
-    def hit_enemy(self, element):
-        if self.is_weak_to(element):
+    def hit_enemy(self, skill):
+        if self.is_weak_to(skill.get_element()) and not self.down:
             self.down = True
 
     # Mimic shadow's behavior in taking a turn, not actually relevant to the puzzle solving.
     def take_turn(self, state):
+        desc = f"{self.name} (Shadow)"
+        if self.down:
+            self.down = False #wakes up if it was down
+            desc += " gets back up and"
         targets = list(state.party.keys()) + [state.protagonist.name]
         target = random.choice(targets)
-        state.push_back_to_turn_order(self)
 
-        return [("Shadow: " + self.name + " attacks " + target + ".\n",state,0)]
+        state.push_back_to_turn_order(self)
+        desc += f" attacks {target}."
+
+        return [(desc, state, 0)]
     
     def __str__(self):
             status = "DOWN" if self.down else "standing"

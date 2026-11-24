@@ -14,9 +14,38 @@ The puzzle treats a battle as a sequence of states:
 
 A solution is a sequence of actions that leads from the start state to the goal state.
 
+## Battle rules
+
+Characters act one at a time in the turn order (see [`advantage`](#advantage)). When a SEES member acts, they can:
+
+- **Normal attack** one enemy, using their normal-attack element.
+- **Use a damaging skill** of their equipped persona. A single-target skill (`1 foe`) hits one chosen enemy. A multi-target skill (`All foes`) hits every enemy at once. Non-damaging skills (healing, support, ailments, passives) are never used, because they can't knock anything down.
+- **Shift** to another SEES member, only during a One More (see below).
+- **Switch persona** (protagonist only), see below.
+
+**Knockdowns and One More.** Hitting an enemy with an element it is `Weak` to knocks it down, and the attacker immediately acts again: a **One More**. Hitting an enemy that is already down does not grant a One More. A multi-target skill that knocks down several enemies still grants only one One More. If an action knocks nothing down, the character's turn ends and they go to the back of the turn order.
+
+**Shift.** During a One More, a character can pass the action to another SEES member instead of acting again. The receiving member acts immediately and keeps their normal place in the turn order. The character who shifted goes to the back. A Shift chain can't return to anyone who has already shifted in it, and a character can't shift to themselves.
+
+**Persona switching.** The protagonist can switch to another of his personas once per turn. Switching costs nothing, and he then acts again with the new persona's skills. The switch becomes available again once his turn ends. Switching during a One More cancels that One More, so he can no longer Shift afterwards.
+
+**Shadow turns.** A Shadow that is down gets back up on its turn. Shadow attacks don't affect the puzzle.
+
+**Cost.** Each action costs the SP of the skill used. Physical skills, which cost HP in the game, count as 0, and so do normal attacks, Shift and persona switching.
+
 ## The AI
 
 The AI uses heuristic search to find a sequence of actions that brings a battle from its starting position to an All-Out Attack. It uses each character's skills and each enemy's weaknesses and resistances to decide which actions to explore first.
+
+## Running
+
+Run the program from the project root (it needs Python 3.10 or later):
+
+```bash
+python src/main.py
+```
+
+It reads the input from `bin/input.json`, checks it, and prints the starting state of the battle: the protagonist and their personas, the party, the enemies with their weaknesses and resistances, the advantage, and the turn order. The search itself is still being built.
 
 ## Input
 

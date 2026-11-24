@@ -9,7 +9,8 @@ class State:
         self.party = party
         self.enemies = enemies
         self.advantage = advantage
-        self.is_in_1_more = False
+        self.state_1_more = False
+        self.phase_shift_set = set()
 
         self.turn_order = deque()
         players = [self.protagonist] + list(self.party.values())
@@ -38,12 +39,14 @@ class State:
     #state is defined by enemey status, turn order, and 1-more status, other values can use same ref.
     def clone(self):
         enemies_clone = [enemy.clone() for enemy in self.enemies]
-        res = State(self.protagonist, self.party, enemies_clone, self.advantage)
+        protagonist_clone = self.protagonist.clone()  # equipped persona is part of the state
+        res = State(protagonist_clone, self.party, enemies_clone, self.advantage)
 
-        # Copy the turn order, replacing old enemy references with their clones
         mapping = {id(old): new for old, new in zip(self.enemies, enemies_clone)}
+        mapping[id(self.protagonist)] = protagonist_clone
         res.turn_order = deque(mapping.get(id(a), a) for a in self.turn_order)
-        res.is_in_1_more = self.is_in_1_more
+        res.phase_shift_set = {mapping.get(id(a), a) for a in self.phase_shift_set}
+        res.state_1_more = self.state_1_more
         return res
 
     def is_goal_state(self):
@@ -66,22 +69,44 @@ class State:
         return knockable != len(self.enemies)
 
     def apply_1_more(self, member):
-        self.turn_order.appendleft(member)
-        self.is_in_1_more = True
 
-    def shift_phase(self,dst):
-        if self.is_in_1_more:
+        self.turn_order.appendleft(member)
+        self.state_1_more = True
+
+    def shift_phase(self,src,dst):
+        if self.state_1_more:
             self.turn_order.appendleft(dst)
-            self.is_in_1_more = False
+            self.turn_order.append(src)
+
+            self.phase_shift_set.add(src)
+            self.state_1_more = False
+    
+    def get_current_actor(self):
+        return self.turn_order.popleft()
     
     def push_back_to_turn_order(self, actor):
         self.turn_order.append(actor)
+    def push_front_to_turn_order(self, actor):
+        self.turn_order.appendleft(actor)
 
     #neighbors will be return as a list of tuples (action(str), resulting_state,cost in sp)
     def generate_neighbors(self):
+        copy = self.clone()
         neighbors = []
-        currentActor = self.turn_order.popleft()    
+        currentActor = copy.get_current_actor()
+        return neighbors + currentActor.take_turn(copy)
 
+    def clear_phase_shift_set(self):
+        self.phase_shift_set.clear()
+    def is_in_phase_shift(self, member):
+        return member in self.phase_shift_set
+    
+    def is_in_1_more(self):
+        return self.state_1_more
+
+    def clear_1_more(self):
+        self.state_1_more = False
+    
     def __str__(self):
         lines = ["=== Protagonist ===  (* = equipped persona)"]
         lines.append(str(self.protagonist))

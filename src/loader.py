@@ -1,3 +1,5 @@
+from encodings.punycode import T
+
 from character import Character
 from persona import Persona
 from skill import Skill
@@ -32,7 +34,7 @@ class Loader:
                         persona["stats"],
                         self.load_skills(persona["skills"]))
             personas.append(p)
-        protagonist = Character(PROTAGONIST_NAME, personas, PartyBasicAttackDict[PROTAGONIST_NAME])
+        protagonist = Character(PROTAGONIST_NAME, personas, PartyBasicAttackDict[PROTAGONIST_NAME],True)
 
         return protagonist
 
@@ -48,7 +50,7 @@ class Loader:
         party = {}
         for member in self.input_data["party"]:  # already validated by Parser
             p =Persona(member["persona"], member["stats"], self.load_skills(member["skills"]))
-            ch = Character(member["name"], [p], PartyBasicAttackDict[member["name"]])
+            ch = Character(member["name"], [p], PartyBasicAttackDict[member["name"]],False)
             party[member["name"]] = ch
 
         return party
