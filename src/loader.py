@@ -1,5 +1,3 @@
-from encodings.punycode import T
-
 from character import Character
 from persona import Persona
 from skill import Skill

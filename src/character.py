@@ -29,27 +29,14 @@ class Character:
     def can_knock_down(self, target):
         if target.is_weak_to(self.normal_attack.get_element()):
             return True
-
-        for persona in self.personas:
-            if persona.can_knock_down(target):
-                return True
         
-        return False
+        return self.equipped_persona.can_knock_down(target)
 
-    # Action descriptions, e.g. "Junpei uses Agi (Hermes, Fire) on Maniacal Book. WEAK! Maniacal Book is down. One More!"
-    def _describe_skill(self, skill, target_name):
-        return f"{self.name} uses {skill.get_name()} ({self.equipped_persona.name}, {skill.get_element()}) on {target_name}."
-
-    # One sentence for every enemy a single action knocked down, e.g.
-    # " WEAK! Jealous Cupid and Dark Eagle are down. One More!"
-    @staticmethod
-    def _describe_knockdown(targets):
-        names = [t.name for t in targets]
-        if len(names) == 1:
-            return f" WEAK! {names[0]} is down. One More!"
-        listed = ", ".join(names[:-1]) + " and " + names[-1]
-        return f" WEAK! {listed} are down. One More!"
-
+    def can_ever_knock_down(self, target):
+        if target.is_weak_to(self.normal_attack.get_element()):
+            return True
+        return any(p.can_knock_down(target) for p in self.personas)
+    
     def take_turn(self, state):
         return self.handle_basic_attack(state) +self.handle_phase_shift(state) + self.handle_persona_usage(state) + self.switch_persona(state)
 
@@ -85,7 +72,7 @@ class Character:
                 desc += self._describe_knockdown([target])
                 copy.apply_1_more(self._in(copy))
             else:
-                copy.push_back_to_turn_order(self._in(copy))
+                copy.end_turn(self._in(copy))
                 copy.clear_1_more()
                 copy.clear_phase_shift_set()
                 if self.is_protagonist:
@@ -126,7 +113,7 @@ class Character:
                         copy.apply_1_more(self._in(copy))
                         desc += self._describe_knockdown([target])
                     else:
-                        copy.push_back_to_turn_order(self._in(copy))
+                        copy.end_turn(self._in(copy))
                         copy.clear_1_more()
                         copy.clear_phase_shift_set()
                         if self.is_protagonist:
@@ -154,7 +141,7 @@ class Character:
                     desc += self._describe_knockdown(knocked_down)
 
                 if not hit_weakness:
-                    copy.push_back_to_turn_order(self._in(copy))
+                    copy.end_turn(self._in(copy))
                     copy.clear_1_more()
                     copy.clear_phase_shift_set()
                     if self.is_protagonist:
@@ -163,7 +150,20 @@ class Character:
                 nodes.append((desc, copy, skill.get_cost()))
                 
         return nodes
-    #string representation of the character
+    
+    def __eq__(self, other):
+        if not isinstance(other, Character):
+            return False
+        return (self.name == other.name and
+                self.normal_attack == other.normal_attack and
+                self.personas == other.personas and
+                self.equipped_persona == other.equipped_persona and
+                self.can_switch_persona == other.can_switch_persona)  # part of the state for the protagonist
+
+    def __hash__(self):
+        return hash((self.name, self.normal_attack, tuple(self.personas), self.equipped_persona,
+                     self.can_switch_persona))
+    
     def __str__(self):
         lines = [f"{self.name}  (Normal Attack: {self.normal_attack.element})"]
         for persona in self.personas:
@@ -172,3 +172,17 @@ class Character:
             lines += ["  " + marker + line if i == 0 else "    " + line
                       for i, line in enumerate(str(persona).split("\n"))]
         return "\n".join(lines)
+
+    # Action descriptions, e.g. "Junpei uses Agi (Hermes, Fire) on Maniacal Book. WEAK! Maniacal Book is down. One More!"
+    def _describe_skill(self, skill, target_name):
+        return f"{self.name} uses {skill.get_name()} ({self.equipped_persona.name}, {skill.get_element()}) on {target_name}."
+
+    # One sentence for every enemy a single action knocked down, e.g.
+    # " WEAK! Jealous Cupid and Dark Eagle are down. One More!"
+    @staticmethod
+    def _describe_knockdown(targets):
+        names = [t.name for t in targets]
+        if len(names) == 1:
+            return f" WEAK! {names[0]} is down. One More!"
+        listed = ", ".join(names[:-1]) + " and " + names[-1]
+        return f" WEAK! {listed} are down. One More!"

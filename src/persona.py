@@ -1,4 +1,7 @@
 
+import skill
+
+
 STR = 0
 MAG = 1
 END = 2
@@ -18,6 +21,25 @@ class Persona:
 
     def get_skills(self):
         return self.skills
+
+    def get_agility(self): #should be used to determine turn order in battle
+        return self.get_stat(AGI)
+    
+    def can_knock_down(self, target):
+        for skill in self.skills:
+            if skill.is_damaging() and target.is_weak_to(skill.get_element()):
+                return True
+        return False
+
+    def __eq__(self, value):
+        if not isinstance(value, Persona):
+            return False
+        return (self.name == value.name and
+                self.stats == value.stats and
+                self.skills == value.skills)
+
+    def __hash__(self):
+        return hash((self.name, tuple(self.stats), tuple(self.skills)))
     
     def __str__(self):
         labels = ["STR", "MAG", "END", "AGI", "LUC"]
@@ -26,13 +48,5 @@ class Persona:
         lines += [f"  - {skill}" for skill in self.skills]
         return "\n".join(lines)
 
-    def get_agility(self): #should be used to determine turn order in battle
-        return self.get_stat(AGI)
-
-    def can_knock_down(self, target):
-        for skill in self.skills:
-            if skill.is_damaging() and target.is_weak_to(skill.get_element()):
-                return True
-        return False
-
+   
         

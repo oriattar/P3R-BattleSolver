@@ -30,9 +30,20 @@ class Skill:
 
     def get_element(self):
         return self.element
-    
-    def __str__(self):
-        return f"{self.name} ({self.element}, {self.targeting}, {self.cost} SP)"
 
     def is_damaging(self):
         return self.element in utils.ELEMENTS
+
+    def __eq__(self, other):
+        if not isinstance(other, Skill):
+            return False
+        return (self.name == other.name and
+                self.element == other.element and
+                self.targeting == other.targeting and
+                self.cost == other.cost)
+
+    def __hash__(self):
+        return hash((self.name, self.element, self.targeting, self.cost))
+
+    def __str__(self):
+        return f"{self.name} ({self.element}, {self.targeting}, {self.cost} SP)"

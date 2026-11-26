@@ -10,7 +10,12 @@ class State:
         self.enemies = enemies
         self.advantage = advantage
         self.state_1_more = False
+
+        #Remebers the current shift sequence.
         self.phase_shift_set = set()
+
+        # Names of members acting out of turn because someone shifted to them. They keep their
+        self.shifted_in = set()
 
         self.turn_order = deque()
         players = [self.protagonist] + list(self.party.values())
@@ -36,7 +41,21 @@ class State:
                 fastest = utils.find_fastest(temp)
                 self.turn_order.append(fastest)
 
-    #state is defined by enemey status, turn order, and 1-more status, other values can use same ref.
+    def __eq__(self, other):
+        if not isinstance(other, State):
+            return False
+        return (self.enemies == other.enemies and
+                self.turn_order == other.turn_order and
+                self.state_1_more == other.state_1_more and
+                self.phase_shift_set == other.phase_shift_set and
+                self.shifted_in == other.shifted_in and
+                self.advantage == other.advantage and
+                self.protagonist == other.protagonist and
+                self.party == other.party)
+    
+    def __hash__(self):
+        return hash((tuple(self.enemies), tuple(self.turn_order), self.state_1_more, frozenset(self.phase_shift_set), frozenset(self.shifted_in), self.advantage, self.protagonist, frozenset(self.party.items())))
+    
     def clone(self):
         enemies_clone = [enemy.clone() for enemy in self.enemies]
         protagonist_clone = self.protagonist.clone()  # equipped persona is part of the state
@@ -46,6 +65,7 @@ class State:
         mapping[id(self.protagonist)] = protagonist_clone
         res.turn_order = deque(mapping.get(id(a), a) for a in self.turn_order)
         res.phase_shift_set = {mapping.get(id(a), a) for a in self.phase_shift_set}
+        res.shifted_in = self.shifted_in.copy()
         res.state_1_more = self.state_1_more
         return res
 
@@ -59,33 +79,40 @@ class State:
     def is_dead_state(self):
         knockable = 0
         for enemy in self.enemies:
-            if self.protagonist.can_knock_down(enemy):
-                knockable += 1
-            else:
-                for member in self.party.values():
-                    if member.can_knock_down(enemy):
-                        knockable += 1
-                        break
+            for member in list(self.party.values()) + [self.protagonist]:
+                if member.can_ever_knock_down(enemy):
+                    knockable += 1
+                    break
         return knockable != len(self.enemies)
 
     def apply_1_more(self, member):
-
         self.turn_order.appendleft(member)
         self.state_1_more = True
 
     def shift_phase(self,src,dst):
         if self.state_1_more:
+            self.end_turn(src)
             self.turn_order.appendleft(dst)
-            self.turn_order.append(src)
+            self.shifted_in.add(dst.name)  # dst acts now and still keeps its normal entry
 
             self.phase_shift_set.add(src)
             self.state_1_more = False
+
+    # Ends an actor's turn. Normally they go to the back of the queue; a member who was
+    # acting out of turn (shifted to) already has a normal entry, so they are not added again.
+    # This keeps every actor in turn_order exactly once, so the state space stays finite.
+    def end_turn(self, actor):
+        if actor.name in self.shifted_in:
+            self.shifted_in.discard(actor.name)
+        else:
+            self.turn_order.append(actor)
     
     def get_current_actor(self):
         return self.turn_order.popleft()
     
     def push_back_to_turn_order(self, actor):
         self.turn_order.append(actor)
+
     def push_front_to_turn_order(self, actor):
         self.turn_order.appendleft(actor)
 
@@ -98,6 +125,7 @@ class State:
 
     def clear_phase_shift_set(self):
         self.phase_shift_set.clear()
+
     def is_in_phase_shift(self, member):
         return member in self.phase_shift_set
     

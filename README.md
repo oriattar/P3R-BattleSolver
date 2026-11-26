@@ -25,7 +25,7 @@ Characters act one at a time in the turn order (see [`advantage`](#advantage)). 
 
 **Knockdowns and One More.** Hitting an enemy with an element it is `Weak` to knocks it down, and the attacker immediately acts again: a **One More**. Hitting an enemy that is already down does not grant a One More. A multi-target skill that knocks down several enemies still grants only one One More. If an action knocks nothing down, the character's turn ends and they go to the back of the turn order.
 
-**Shift.** During a One More, a character can pass the action to another SEES member instead of acting again. The receiving member acts immediately and keeps their normal place in the turn order. The character who shifted goes to the back. A Shift chain can't return to anyone who has already shifted in it, and a character can't shift to themselves.
+**Shift.** During a One More, a character can pass the action to another SEES member instead of acting again. The receiving member acts immediately and keeps their normal place in the turn order: after the extra action they are not added to the back again, and they still act at their usual turn later. The character who shifted goes to the back. A Shift chain can't return to anyone who has already shifted in it, and a character can't shift to themselves.
 
 **Persona switching.** The protagonist can switch to another of his personas once per turn. Switching costs nothing, and he then acts again with the new persona's skills. The switch becomes available again once his turn ends. Switching during a One More cancels that One More, so he can no longer Shift afterwards.
 
@@ -35,7 +35,12 @@ Characters act one at a time in the turn order (see [`advantage`](#advantage)). 
 
 ## The AI
 
-The AI uses heuristic search to find a sequence of actions that brings a battle from its starting position to an All-Out Attack. It uses each character's skills and each enemy's weaknesses and resistances to decide which actions to explore first.
+The AI uses A* search to find the **cheapest** sequence of actions, in total SP, that brings a battle from its starting position to an All-Out Attack.
+
+- States are ordered by the SP spent so far plus an estimate of the SP still needed. The estimate never overestimates, so the first win the search finds is guaranteed to be the cheapest. For now the estimate is 0, which still finds the cheapest win but explores more states.
+- When several states are equally cheap, the search prefers the one closest to the goal: fewer standing enemies, and a next actor who can hit more of their weaknesses.
+
+For the example battle in `bin/input.json`, the cheapest win costs 18 SP over 7 actions.
 
 ## Running
 
@@ -45,7 +50,24 @@ Run the program from the project root (it needs Python 3.10 or later):
 python src/main.py
 ```
 
-It reads the input from `bin/input.json`, checks it, and prints the starting state of the battle: the protagonist and their personas, the party, the enemies with their weaknesses and resistances, the advantage, and the turn order. The search itself is still being built.
+It reads the input from `bin/input.json`, checks it, searches for the cheapest way to knock every enemy down, and prints that sequence of actions with its total SP cost, followed by how many search nodes were generated and expanded. For the example input:
+
+```
+Battle begins:
+=============
+Junpei uses Agi (Hermes, Fire) on Maniacal Book. WEAK! Maniacal Book is down. One More!
+Junpei shifts to Yukari.
+Yukari uses Garu (Io, Wind) on Dark Eagle. WEAK! Dark Eagle is down. One More!
+Yukari attacks Steel Gigas (Pierce).
+Akihiko uses Zio (Polydeuces, Elec) on Steel Gigas. WEAK! Steel Gigas is down. One More!
+Akihiko shifts to Makoto.
+Makoto uses Bufula (High Pixie, Ice) on Jealous Cupid. WEAK! Jealous Cupid is down. One More!
+Total cost: 18 SP.
+Node generated: 21140
+Node expanded: 1587
+```
+
+If the input is invalid, or the battle is a [dead state](#dead-states), the program prints why and exits with status 1 without searching.
 
 ## Input
 
@@ -133,7 +155,7 @@ Only `Weak` resistances count as weaknesses. Non-damaging skills (ailment, recov
 
 Some enemies, such as `"Adamant Beetle"`, have no weaknesses at all, so any input that includes them is always a dead state.
 
-A dead state is not an input error: the input is still accepted and the initial state is printed. After it, the program prints:
+A dead state is not an input error: the input itself is valid, but there is nothing to search for. The program prints the following and exits with status 1 without running the search:
 
 ```
 Dead state reached, at least one shadow cannot be knocked down with the current setup.

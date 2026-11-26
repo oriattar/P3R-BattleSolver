@@ -42,6 +42,17 @@ class Shadow:
         desc += f" attacks {target}."
 
         return [(desc, state, 0)]
+
+    def __eq__(self, other):
+        if not isinstance(other, Shadow):
+            return False
+        return (self.name == other.name and
+                self.resistances == other.resistances and
+                self.agility == other.agility and
+                self.down == other.down)
+
+    def __hash__(self):
+        return hash((self.name, frozenset(self.resistances.items()), self.agility, self.down))
     
     def __str__(self):
             status = "DOWN" if self.down else "standing"
