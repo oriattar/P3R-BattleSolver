@@ -1,0 +1,39 @@
+{
+  "personas": [
+    {
+      "name": "Orpheus",
+      "stats": [
+        2,
+        2,
+        2,
+        3,
+        2
+      ],
+      "skills": [
+        "Agi",
+        "Bash"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [
+        7,
+        2,
+        4,
+        7,
+        2
+      ],
+      "skills": [
+        "Power Slash",
+        "Agi"
+      ]
+    }
+  ],
+  "enemies": [
+    "Cowardly Maya"
+  ],
+  "advantage": 1
+}

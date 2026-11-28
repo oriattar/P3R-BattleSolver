@@ -1,0 +1,89 @@
+{
+  "personas": [
+    {
+      "name": "Jack Frost",
+      "stats": [
+        5,
+        9,
+        8,
+        6,
+        4
+      ],
+      "skills": [
+        "Bufu",
+        "Pulinpa"
+      ]
+    },
+    {
+      "name": "Lilim",
+      "stats": [
+        4,
+        10,
+        4,
+        6,
+        7
+      ],
+      "skills": [
+        "Agi",
+        "Zio",
+        "Marin Karin"
+      ]
+    },
+    {
+      "name": "Angel",
+      "stats": [
+        4,
+        5,
+        3,
+        4,
+        3
+      ],
+      "skills": [
+        "Garu",
+        "Single Shot"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Yukari",
+      "persona": "Io",
+      "stats": [
+        7,
+        10,
+        3,
+        7,
+        7
+      ],
+      "skills": [
+        "Garu",
+        "Dia",
+        "Patra",
+        "Pulinpa"
+      ]
+    },
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [
+        10,
+        3,
+        7,
+        10,
+        3
+      ],
+      "skills": [
+        "Power Slash",
+        "Agi",
+        "Bash",
+        "Rakukaja"
+      ]
+    }
+  ],
+  "enemies": [
+    "Dancing Hand B",
+    "Spurious Book B",
+    "Laughing Table"
+  ],
+  "advantage": 0
+}

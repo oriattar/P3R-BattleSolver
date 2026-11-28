@@ -1,0 +1,180 @@
+{
+  "personas": [
+    {
+      "name": "Mithras",
+      "stats": [
+        16,
+        19,
+        15,
+        14,
+        15
+      ],
+      "skills": [
+        "Makouha",
+        "Zan-ei",
+        "Rakunda"
+      ]
+    },
+    {
+      "name": "Take-Mikazuchi",
+      "stats": [
+        18,
+        17,
+        13,
+        15,
+        14
+      ],
+      "skills": [
+        "Mazio",
+        "Fatal End",
+        "Zionga"
+      ]
+    },
+    {
+      "name": "Shiisaa",
+      "stats": [
+        15,
+        15,
+        19,
+        16,
+        11
+      ],
+      "skills": [
+        "Mabufu",
+        "Assault Dive",
+        "Rakukaja"
+      ]
+    },
+    {
+      "name": "Pale Rider",
+      "stats": [
+        20,
+        18,
+        13,
+        17,
+        11
+      ],
+      "skills": [
+        "Maeiha",
+        "Fatal End",
+        "Mamudo"
+      ]
+    },
+    {
+      "name": "Matador",
+      "stats": [
+        17,
+        14,
+        12,
+        23,
+        10
+      ],
+      "skills": [
+        "Torrent Shot",
+        "Vacuum Slash",
+        "Dodge Pierce"
+      ]
+    },
+    {
+      "name": "Narcissus",
+      "stats": [
+        12,
+        18,
+        10,
+        17,
+        20
+      ],
+      "skills": [
+        "Marin Karin",
+        "Magaru",
+        "Sexy Dance"
+      ]
+    },
+    {
+      "name": "Mitra",
+      "stats": [
+        13,
+        19,
+        16,
+        10,
+        15
+      ],
+      "skills": [
+        "Bufu",
+        "Makouha",
+        "Counter"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Yukari",
+      "persona": "Io",
+      "stats": [
+        16,
+        25,
+        8,
+        16,
+        16
+      ],
+      "skills": [
+        "Dia",
+        "Patra",
+        "Pulinpa",
+        "Media",
+        "Magaru",
+        "Sukunda",
+        "Diarama",
+        "Garula"
+      ]
+    },
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [
+        25,
+        8,
+        16,
+        25,
+        8
+      ],
+      "skills": [
+        "Agi",
+        "Bash",
+        "Rakukaja",
+        "Vacuum Slash",
+        "Counter",
+        "Assault Dive",
+        "Maragi",
+        "Torrent Shot"
+      ]
+    },
+    {
+      "name": "Mitsuru",
+      "persona": "Penthesilea",
+      "stats": [
+        16,
+        21,
+        13,
+        18,
+        13
+      ],
+      "skills": [
+        "Bufu",
+        "Mabufu",
+        "Rakunda",
+        "Marin Karin",
+        "Bufula",
+        "Eerie Sound"
+      ]
+    }
+  ],
+  "enemies": [
+    "Silent Book",
+    "Mach Wheel",
+    "Devoted Cupid",
+    "Golden Beetle",
+    "Jupiter Eagle"
+  ],
+  "advantage": -1
+}

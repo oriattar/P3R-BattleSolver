@@ -47,10 +47,13 @@ For the example battle in `bin/input.json`, the cheapest win costs 18 SP over 7 
 Run the program from the project root (it needs Python 3.10 or later):
 
 ```bash
-python src/main.py
+python src/main.py                              # uses bin/input.json
+python src/main.py battles/hard/hard_1.json     # any other input file
 ```
 
-It reads the input from `bin/input.json`, checks it, searches for the cheapest way to knock every enemy down, and prints that sequence of actions with its total SP cost, followed by how many search nodes were generated and expanded. For the example input:
+The optional argument is the path to the input file, relative to the project root. Without it, the program uses `bin/input.json`.
+
+The program checks the input, searches for the cheapest way to knock every enemy down, and prints that sequence of actions with its total SP cost. A "Performance Notes" section follows, with the number of search nodes generated and expanded and the search time in seconds. For `bin/input.json`:
 
 ```
 Battle begins:
@@ -63,15 +66,37 @@ Akihiko uses Zio (Polydeuces, Elec) on Steel Gigas. WEAK! Steel Gigas is down. O
 Akihiko shifts to Makoto.
 Makoto uses Bufula (High Pixie, Ice) on Jealous Cupid. WEAK! Jealous Cupid is down. One More!
 Total cost: 18 SP.
+
+Performance Notes
+===============:
 Node generated: 21140
 Node expanded: 1587
+Search  time: 1.988119934000224
 ```
 
-If the input is invalid, or the battle is a [dead state](#dead-states), the program prints why and exits with status 1 without searching.
+The search time depends on the machine. If the input file is missing or invalid, or the battle is a [dead state](#dead-states), the program prints why and exits with status 1 without searching. If the search runs out of states without reaching an All-Out Attack, it prints `No solution found.` and also exits with status 1.
+
+## Example battles
+
+`battles/` holds ready-made inputs in three difficulty levels. Enemies come from the same dungeon area and level range within each battle. Protagonist personas use their real base stats and skills. Party members get the skills their persona has learned by the battle's level, with estimated stats.
+
+| Battle | Enemies | Setup | Cheapest win | Nodes expanded |
+|---|---|---|---|---|
+| `easy/easy_1` | 1 | 1 persona, Junpei, SEES advantage | 0 SP, 1 action | 1 |
+| `easy/easy_2` | 2 | 3 personas, Yukari, SEES advantage | 7 SP, 8 actions | 49 |
+| `easy/easy_3` | 3 | 3 personas, Yukari and Junpei, no advantage | 7 SP, 7 actions | 214 |
+| `medium/medium_1` | 3 | 3 personas, 2 party members, resistances | 10 SP, 12 actions | 221 |
+| `medium/medium_2` | 4 | 3 personas, Akihiko and Mitsuru, Shadow advantage | 15 SP, 13 actions | 638 |
+| `medium/medium_3` | 4 | same as `bin/input.json` | 18 SP, 7 actions | 1,587 |
+| `hard/hard_1` | 5 | 7 personas, full party, Shadow advantage | 21 SP, 17 actions | 6,458 |
+| `hard/hard_2` | 5 | 6 personas, Akihiko and Aigis, enemies that drain elements | 18 SP, 14 actions | 2,416 |
+| `hard/hard_3` | 5 | 12 personas, full party, Shadow advantage | 14 SP, 18 actions | 10,595 |
+
+The results come from the current search, where the SP estimate is 0. A better estimate lowers the number of expanded nodes but not the cheapest cost. To try a battle, pass its path, for example `python src/main.py battles/medium/medium_2.json`.
 
 ## Input
 
-The program reads its input from `bin/input.json`. The path is relative, so run the program from the project root.
+The program reads its input from the file given on the command line, or from `bin/input.json` if none is given. Paths are relative to the project root, so run the program from there.
 
 ## Input format
 

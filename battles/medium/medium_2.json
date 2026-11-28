@@ -1,0 +1,95 @@
+{
+  "personas": [
+    {
+      "name": "Oberon",
+      "stats": [
+        11,
+        15,
+        9,
+        12,
+        8
+      ],
+      "skills": [
+        "Zio",
+        "Media",
+        "Mazio"
+      ]
+    },
+    {
+      "name": "Jack-o'-Lantern",
+      "stats": [
+        8,
+        15,
+        9,
+        9,
+        11
+      ],
+      "skills": [
+        "Agi",
+        "Maragi",
+        "Provoke"
+      ]
+    },
+    {
+      "name": "High Pixie",
+      "stats": [
+        11,
+        20,
+        10,
+        13,
+        13
+      ],
+      "skills": [
+        "Arrow Rain",
+        "Mabufu",
+        "Media",
+        "Bufula"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Akihiko",
+      "persona": "Polydeuces",
+      "stats": [
+        15,
+        12,
+        11,
+        14,
+        9
+      ],
+      "skills": [
+        "Zio",
+        "Dia",
+        "Sonic Punch",
+        "Mazio",
+        "Tarunda",
+        "Shock Boost"
+      ]
+    },
+    {
+      "name": "Mitsuru",
+      "persona": "Penthesilea",
+      "stats": [
+        13,
+        17,
+        11,
+        15,
+        11
+      ],
+      "skills": [
+        "Bufu",
+        "Mabufu",
+        "Rakunda",
+        "Marin Karin"
+      ]
+    }
+  ],
+  "enemies": [
+    "Vicious Raven",
+    "Steel Gigas",
+    "Maniacal Book",
+    "Jealous Cupid"
+  ],
+  "advantage": -1
+}

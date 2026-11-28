@@ -1,0 +1,86 @@
+{
+  "personas": [
+    {
+      "name": "Orpheus",
+      "stats": [
+        2,
+        2,
+        2,
+        3,
+        2
+      ],
+      "skills": [
+        "Agi",
+        "Bash"
+      ]
+    },
+    {
+      "name": "Pixie",
+      "stats": [
+        2,
+        2,
+        2,
+        4,
+        3
+      ],
+      "skills": [
+        "Dia",
+        "Zio"
+      ]
+    },
+    {
+      "name": "Apsaras",
+      "stats": [
+        2,
+        4,
+        2,
+        3,
+        2
+      ],
+      "skills": [
+        "Bufu",
+        "Patra"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Yukari",
+      "persona": "Io",
+      "stats": [
+        5,
+        8,
+        2,
+        5,
+        5
+      ],
+      "skills": [
+        "Garu",
+        "Dia",
+        "Patra"
+      ]
+    },
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [
+        8,
+        2,
+        5,
+        8,
+        2
+      ],
+      "skills": [
+        "Power Slash",
+        "Agi",
+        "Bash"
+      ]
+    }
+  ],
+  "enemies": [
+    "Cowardly Maya",
+    "Muttering Tiara",
+    "Merciless Maya"
+  ],
+  "advantage": 0
+}

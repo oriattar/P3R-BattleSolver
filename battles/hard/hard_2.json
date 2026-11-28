@@ -1,0 +1,145 @@
+{
+  "personas": [
+    {
+      "name": "Hua Po",
+      "stats": [
+        8,
+        21,
+        13,
+        17,
+        11
+      ],
+      "skills": [
+        "Maragi",
+        "Baisudi",
+        "Agilao"
+      ]
+    },
+    {
+      "name": "High Pixie",
+      "stats": [
+        11,
+        20,
+        10,
+        13,
+        13
+      ],
+      "skills": [
+        "Arrow Rain",
+        "Mabufu",
+        "Media",
+        "Bufula"
+      ]
+    },
+    {
+      "name": "Principality",
+      "stats": [
+        11,
+        13,
+        7,
+        12,
+        12
+      ],
+      "skills": [
+        "Hama",
+        "Kouha",
+        "Holy Arrow"
+      ]
+    },
+    {
+      "name": "Narcissus",
+      "stats": [
+        12,
+        18,
+        10,
+        17,
+        20
+      ],
+      "skills": [
+        "Marin Karin",
+        "Magaru",
+        "Sexy Dance"
+      ]
+    },
+    {
+      "name": "Oberon",
+      "stats": [
+        11,
+        15,
+        9,
+        12,
+        8
+      ],
+      "skills": [
+        "Zio",
+        "Media",
+        "Mazio"
+      ]
+    },
+    {
+      "name": "Captain Kidd",
+      "stats": [
+        14,
+        8,
+        16,
+        12,
+        11
+      ],
+      "skills": [
+        "Mazio",
+        "Assault Dive",
+        "Zionga",
+        "Swift Strike"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Akihiko",
+      "persona": "Polydeuces",
+      "stats": [
+        21,
+        17,
+        16,
+        19,
+        12
+      ],
+      "skills": [
+        "Zio",
+        "Dia",
+        "Sonic Punch",
+        "Mazio",
+        "Tarunda",
+        "Shock Boost",
+        "Sukukaja",
+        "Diarama"
+      ]
+    },
+    {
+      "name": "Aigis",
+      "persona": "Palladion",
+      "stats": [
+        21,
+        15,
+        24,
+        15,
+        13
+      ],
+      "skills": [
+        "Arrow Rain",
+        "Swift Strike",
+        "Tarukaja",
+        "Rakukaja",
+        "Dekunda"
+      ]
+    }
+  ],
+  "enemies": [
+    "Heat Overseer",
+    "Sky Overseer",
+    "Avenger Knight",
+    "Lustful Snake",
+    "Ardent Dancer"
+  ],
+  "advantage": 0
+}

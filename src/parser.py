@@ -9,7 +9,6 @@ NUM_OF_STATS = 5
 MAX_SKILLS = 8
 ADVANTAGE_VALUES = (1, 0, -1)  # 1 = SEES advantage, 0 = no advantage, -1 = Shadow advantage
 ENEMY_AGI = 5  # enemy-data.json stats are [HP, SP, St, Ma, En, Ag, Lu]
-INPUT_PATH = "bin/input.json"
 
 
 class InputError(ValueError):
@@ -21,7 +20,7 @@ class InputError(ValueError):
 
 class Parser:
 
-    def __init__(self,data_path_enemies,data_path_skills):
+    def __init__(self,data_path_enemies,data_path_skills,input_path):
 
         with open(data_path_enemies, "r", encoding="utf-8") as eFile:
             self.enemies = json.load(eFile) #Sets up the dict.
@@ -30,6 +29,7 @@ class Parser:
 
         # skill-data.json is keyed by ID, so build a name -> skill index once.
         self._skills_by_name = {s["a"][0]: s for s in self.skills.values()}
+        self.input_path = input_path
 
     def get_enemy_by_name(self, en_name):
         if en_name not in self.enemies:
@@ -59,14 +59,14 @@ class Parser:
 
     # Reads bin/input.json and validates it. Every input rule is checked here, so the
     # Loader and the domain classes can assume the data they receive is valid.
-    def _parseInput(self, path=INPUT_PATH):
+    def _parseInput(self):
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(self.input_path, "r", encoding="utf-8") as f:
                 input_data = json.load(f)
         except FileNotFoundError:
-            raise InputError(f"Input file '{path}' not found.") from None
+            raise InputError(f"Input file '{self.input_path}' not found.") from None
         except json.JSONDecodeError as e:
-            raise InputError(f"'{path}' is not valid JSON: {e}") from None
+            raise InputError(f"'{self.input_path}' is not valid JSON: {e}") from None
 
         self._validateInput(input_data)
         return input_data

@@ -1,0 +1,259 @@
+{
+  "personas": [
+    {
+      "name": "Mithras",
+      "stats": [
+        16,
+        19,
+        15,
+        14,
+        15
+      ],
+      "skills": [
+        "Makouha",
+        "Zan-ei",
+        "Rakunda"
+      ]
+    },
+    {
+      "name": "Take-Mikazuchi",
+      "stats": [
+        18,
+        17,
+        13,
+        15,
+        14
+      ],
+      "skills": [
+        "Mazio",
+        "Fatal End",
+        "Zionga"
+      ]
+    },
+    {
+      "name": "Shiisaa",
+      "stats": [
+        15,
+        15,
+        19,
+        16,
+        11
+      ],
+      "skills": [
+        "Mabufu",
+        "Assault Dive",
+        "Rakukaja"
+      ]
+    },
+    {
+      "name": "Pale Rider",
+      "stats": [
+        20,
+        18,
+        13,
+        17,
+        11
+      ],
+      "skills": [
+        "Maeiha",
+        "Fatal End",
+        "Mamudo"
+      ]
+    },
+    {
+      "name": "Matador",
+      "stats": [
+        17,
+        14,
+        12,
+        23,
+        10
+      ],
+      "skills": [
+        "Torrent Shot",
+        "Vacuum Slash",
+        "Dodge Pierce"
+      ]
+    },
+    {
+      "name": "Narcissus",
+      "stats": [
+        12,
+        18,
+        10,
+        17,
+        20
+      ],
+      "skills": [
+        "Marin Karin",
+        "Magaru",
+        "Sexy Dance"
+      ]
+    },
+    {
+      "name": "Mitra",
+      "stats": [
+        13,
+        19,
+        16,
+        10,
+        15
+      ],
+      "skills": [
+        "Bufu",
+        "Makouha",
+        "Counter"
+      ]
+    },
+    {
+      "name": "Sandman",
+      "stats": [
+        13,
+        13,
+        15,
+        15,
+        20
+      ],
+      "skills": [
+        "Garula",
+        "Tentarafoo",
+        "Agilao"
+      ]
+    },
+    {
+      "name": "Captain Kidd",
+      "stats": [
+        14,
+        8,
+        16,
+        12,
+        11
+      ],
+      "skills": [
+        "Mazio",
+        "Assault Dive",
+        "Zionga",
+        "Swift Strike"
+      ]
+    },
+    {
+      "name": "High Pixie",
+      "stats": [
+        11,
+        20,
+        10,
+        13,
+        13
+      ],
+      "skills": [
+        "Arrow Rain",
+        "Mabufu",
+        "Media",
+        "Bufula"
+      ]
+    },
+    {
+      "name": "Hua Po",
+      "stats": [
+        8,
+        21,
+        13,
+        17,
+        11
+      ],
+      "skills": [
+        "Maragi",
+        "Baisudi",
+        "Agilao"
+      ]
+    },
+    {
+      "name": "Oberon",
+      "stats": [
+        11,
+        15,
+        9,
+        12,
+        8
+      ],
+      "skills": [
+        "Zio",
+        "Media",
+        "Mazio"
+      ]
+    }
+  ],
+  "party": [
+    {
+      "name": "Yukari",
+      "persona": "Io",
+      "stats": [
+        18,
+        27,
+        9,
+        18,
+        18
+      ],
+      "skills": [
+        "Dia",
+        "Patra",
+        "Pulinpa",
+        "Media",
+        "Magaru",
+        "Sukunda",
+        "Diarama",
+        "Garula"
+      ]
+    },
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [
+        27,
+        9,
+        18,
+        27,
+        9
+      ],
+      "skills": [
+        "Agi",
+        "Bash",
+        "Rakukaja",
+        "Vacuum Slash",
+        "Counter",
+        "Assault Dive",
+        "Maragi",
+        "Torrent Shot"
+      ]
+    },
+    {
+      "name": "Akihiko",
+      "persona": "Polydeuces",
+      "stats": [
+        22,
+        19,
+        17,
+        20,
+        13
+      ],
+      "skills": [
+        "Dia",
+        "Sonic Punch",
+        "Mazio",
+        "Tarunda",
+        "Shock Boost",
+        "Sukukaja",
+        "Diarama",
+        "Zionga"
+      ]
+    }
+  ],
+  "enemies": [
+    "Silent Book",
+    "Jupiter Eagle",
+    "Wild Drive B",
+    "Phantom Mage B",
+    "Red Sigil B"
+  ],
+  "advantage": -1
+}

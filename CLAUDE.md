@@ -8,18 +8,21 @@ Turns the *Persona 3 Reload* battle system into a puzzle: hitting an enemy's wea
 
 ## Commands
 
-Run from the project root. All paths (`bin/input.json`, `data/*.json`) are relative to the root, and the modules use flat imports (`from parser import Parser`), so `src/` must be the script's directory:
+Run from the project root. All paths (the input file, `data/*.json`) are relative to the root, and the modules use flat imports (`from parser import Parser`), so `src/` must be the script's directory:
 
 ```bash
-python src/main.py        # validate bin/input.json, search, print the cheapest path, total SP and generated/expanded node counts
+python src/main.py                            # input from bin/input.json
+python src/main.py battles/hard/hard_1.json   # input file as the first argument (sys.argv[1])
 ```
 
-Exit status 1 (message, no search) for an `InputError`, a dead initial state, or no solution found. `print(state)` (`State.__str__`) is no longer called by `main.py` but is handy for debugging a state.
+It validates the input, searches, then prints the cheapest path and total SP, followed by "Performance Notes" (generated/expanded node counts and search time from `time.perf_counter()`, around `search()` only). To check every example battle at once: `for f in battles/*/*.json; do echo "== $f"; python src/main.py "$f" | grep -E "Total cost|expanded"; done`.
+
+Exit status 1 (message, no search) for an `InputError` (including a missing input file), a dead initial state, or no solution found. `print(state)` (`State.__str__`) is no longer called by `main.py` but is handy for debugging a state.
 
 `Shadow.take_turn` uses `random.choice`; call `random.seed(...)` first if you need repeatable runs:
 
 ```bash
-python -c "import sys, random; sys.path.insert(0,'src'); random.seed(0); import main; main.main()"
+python -c "import sys, random; sys.path.insert(0,'src'); random.seed(0); sys.argv = ['main.py', 'bin/input.json']; import main; main.main()"
 ```
 
 Python 3.10 (dev container). `pytest` is installed but there are no tests yet. To exercise code ad hoc, put `src` on the path: `python -c "import sys; sys.path.insert(0,'src'); from parser import Parser; ..."`. Note `src/parser.py` would shadow the stdlib `parser` module on Python < 3.10.
@@ -28,7 +31,7 @@ Python 3.10 (dev container). `pytest` is installed but there are no tests yet. T
 
 Pipeline: `main.py` → `Parser` (loads data files, reads/validates input) → `Loader` (turns dicts into objects) → `State`.
 
-- **`Parser`** (`parser.py`) owns all raw-data knowledge. It returns simplified dicts so no other class touches the compressed data formats:
+- **`Parser`** (`parser.py`), constructed as `Parser(enemy_data_path, skill_data_path, input_path)`, owns all raw-data knowledge. `main.py` takes `input_path` from `sys.argv[1]` (default `bin/input.json`), and `Loader` calls `parser._parseInput()`, which reads `self.input_path`. It returns simplified dicts so no other class touches the compressed data formats:
   - `get_skill_by_name` → `{name, element, targeting, cost}`. `skill-data.json` is keyed by numeric ID, so `__init__` builds `_skills_by_name`. Raw entry: `a = [name, element_code, target]`, `b[1]` = cost (≥1000 means SP cost + 1000, <1000 means % HP; HP costs become `0`).
   - `get_enemy_by_name` → `{name, resistances, agility}`. Enemy `stats` are `[HP, SP, St, Ma, En, Ag, Lu]` (agility = index `ENEMY_AGI` = 5), unlike input stats which have no HP/SP. `resistances` is `resists` decoded via `utils._decode` into `{element: "Weak"|"Resist"|"Null"|"Repel"|"Drain"|"Normal"|...}`.
   - `_parseInput` / `_validateInput` are the **only** place input rules are checked: structure, types, limits (constants at the top of `parser.py`), skill/enemy names against the data files, and party names against `utils.PARTY_MEMBERS` (no protagonist, no duplicates). Violations raise `InputError` (a `ValueError` subclass, message prefixed `Invalid input:` and naming the entry, e.g. `party[1].skills[2]`). `main.py` catches only `InputError`; anything else is a bug and keeps its traceback. Downstream code (Loader, domain classes) assumes valid input and must not re-check it; add new input rules here.
@@ -62,4 +65,5 @@ States compare and hash by value (`State.__eq__` / `__hash__`, built on value-ba
 
 - `data/enemy-data.json`: dict keyed by enemy name; `resists` is a 10-char string in `ELEMENTS` order, `ailments` is 6 chars (Charm, Poison, Distress, Confuse, Fear, Rage).
 - `data/skill-data.json`: dict keyed by skill ID (see Parser above).
-- `bin/input.json`: `personas` (1–12, each `{name, stats[5], skills[≤8]}`), `party` (≤3, each `{name, persona, stats[5], skills[≤8]}`), `enemies` (1–5 names), `advantage` (`1` SEES / `0` none / `-1` Shadow). Names must match the data files exactly. Full format is in `README.md`; keep it in sync when input rules change.
+- `battles/{easy,medium,hard}/*.json`: example inputs in the same format, all valid, not dead and solved by the current search. The README's "Example battles" table lists the expected cheapest SP and nodes expanded per battle (with `evaluate` = 0), so use them as regression checks: after changing rules or the search, the SP must not change unless the rules did, and with a better heuristic the expansions should drop. `medium_3` is a copy of `bin/input.json`. Party stats are estimates (~3 stat points per level from the persona's base stats); everything else is real game data.
+- `bin/input.json` (the default input; any file in this format can be passed as the argument): `personas` (1–12, each `{name, stats[5], skills[≤8]}`), `party` (≤3, each `{name, persona, stats[5], skills[≤8]}`), `enemies` (1–5 names), `advantage` (`1` SEES / `0` none / `-1` Shadow). Names must match the data files exactly. Full format is in `README.md`; keep it in sync when input rules change.

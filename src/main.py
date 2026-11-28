@@ -1,15 +1,15 @@
 import sys
 import time
-from tracemalloc import start
 
 from parser import Parser, InputError
 from loader import Loader
-import search
 from search import SearchAlgorithm
 
+FILE_PATH_ARGUMENT = 1
 
 def main():
-    parser = Parser("data/enemy-data.json", "data/skill-data.json")
+    input_path = sys.argv[FILE_PATH_ARGUMENT] if len(sys.argv) > FILE_PATH_ARGUMENT else "bin/input.json"
+    parser = Parser("data/enemy-data.json", "data/skill-data.json", input_path)
     try:
         loader = Loader(parser)
     except InputError as e:
@@ -28,17 +28,19 @@ def main():
     res = search.search()
     elapsed = time.perf_counter() - start_time
 
-    path, cost = res[0], res[1] if res else ([], 0)
-
-    if path == []:
+    if res is None:
         print("No solution found.")
         sys.exit(1)
+        
+    path, cost = res[0], res[1]
+
+    
     
     print_search_result(path, cost)
     print("\nPerformance Notes\n===============:")
     print("Node generated:", search.get_generated_node_count())
     print("Node expanded:", search.get_expanded_node_count())
-    print("Search time:", elapsed)
+    print("Search  time:", elapsed)
 
 def print_search_result(path,cost):
     for step in path:
