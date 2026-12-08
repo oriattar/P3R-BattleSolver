@@ -128,13 +128,6 @@ python -m pytest -m "not slow"   # skip the hard battles and the comparisons aga
 - Use consistent naming, and give classes clear public methods instead of calling each other's internal (`_`-prefixed) ones. For example, `Loader` currently calls `Parser._parseInput()`.
 - Cache the heuristic. Its value depends only on which enemies are down, so each value could be computed once per search instead of once per state. This would mainly speed up the hard battles.
 
-**Closer to the game**
-
-- **Other resistances.** Only weaknesses matter right now. Hitting an enemy that nulls, repels or drains an element has no downside. In the game these waste the action or hurt the attacker.
-- **Persona switching during a One More.** Switching currently cancels the One More, so the protagonist can't Shift afterwards. In the game, switching doesn't end it.
-- **Limited SP and HP.** Each character has unlimited SP, and physical skills, which cost HP in the game, cost nothing. Tracking SP and HP per character would turn some solutions into impossible ones.
-- **Shadow actions.** Shadows only get back up and "attack" a random target with no effect. Their real skills could change the battle, for example by buffing or by targeting a weakness of the party.
-
 ## Input
 
 The program reads its input from the file given on the command line, or from `bin/input.json` if none is given. Paths are relative to the project root, so run the program from there.
