@@ -44,7 +44,7 @@ class Shadow:
         state.push_back_to_turn_order(self)
         desc += f" attacks {target}."
 
-        return [(desc, state, 0)]
+        return [(desc, state, 0, False)]
 
     def __eq__(self, other):
         if not isinstance(other, Shadow):

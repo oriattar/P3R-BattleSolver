@@ -2,16 +2,17 @@ import heapq
 import itertools
 import heuristic
 
-SCALE = 1000
+SP_WEIGHT = 100000
+ACTION_WEIGHT = 100
 class SearchNode:
-    def __init__(self, state,data, g, parent=None):
+    def __init__(self, state,data, cost,wasted, parent=None):
         self.data = data
         self.state = state
         self.parent = parent
 
-        step = g * SCALE + 1 if parent is not None else 0 #Scale to favor path with less steps
+        step = cost * SP_WEIGHT + ACTION_WEIGHT + (1 if wasted else 0)
         self.g = (parent.g if parent else 0) + step
-        self.h = heuristic.Heuristic.evaluate(state) * SCALE
+        self.h = heuristic.Heuristic.evaluate(state) * SP_WEIGHT
         self.f = self.g + self.h
 
     def __lt__(self, other):
@@ -22,6 +23,7 @@ class SearchNode:
 
     def __hash__(self):
         return hash((self.state, self.g, self.h, self.f, self.data, self.parent))
+
 class SearchAlgorithm:
     def __init__(self,init_state):
         self.generated_counter = 0
@@ -66,7 +68,7 @@ class SearchAlgorithm:
     def search(self):
         open = self.create_open_set()
         closed = self.create_closed_set()
-        starting_node= SearchNode(self.init_state,"Battle begins:\n=============", 0,None)
+        starting_node= SearchNode(self.init_state,"Battle begins:\n=============", 0, False, None)
 
         self.add_to_open(starting_node, open)
 
@@ -78,8 +80,8 @@ class SearchAlgorithm:
             self.add_to_closed(current, closed)
             self.expended_counter += 1
 
-            for data,child_state,cost in current.state.generate_neighbors():
-                child_node = SearchNode(child_state, data, cost, current)
+            for data,child_state,cost,wasted in current.state.generate_neighbors():
+                child_node = SearchNode(child_state, data, cost, wasted, current)
                 self.generated_counter += 1
                 if not self.duplicate_in_closed(child_node, closed) and not self.duplicate_in_open(child_node, open):
                     self.add_to_open(child_node, open)
@@ -91,4 +93,4 @@ class SearchAlgorithm:
             path.append(node.data)
             node = node.parent
         path.reverse()
-        return (path, int(found.g / SCALE))
+        return (path, found.g // SP_WEIGHT)

@@ -33,14 +33,21 @@ Characters act one at a time in the turn order (see [`advantage`](#advantage)). 
 
 **Cost.** Each action costs the SP of the skill used. Physical skills, which cost HP in the game, count as 0, and so do normal attacks, Shift and persona switching.
 
+**What counts as the best solution.** Solutions are compared in this order:
+
+1. **Least total SP.**
+2. Among those, **fewest actions**.
+3. Among those, **fewest wasted attacks**: attacks or skills that knock nothing down. Sometimes a wasted attack is the only way to pass a turn so that a cheaper chain lines up later, so it isn't always zero. When a Shift would do the same job, the Shift is preferred.
+
 ## The AI
 
-The AI uses A* search to find the **cheapest** sequence of actions, in total SP, that brings a battle from its starting position to an All-Out Attack.
+The AI uses A* search to find the **best** sequence of actions (see [what counts as the best solution](#battle-rules)) that brings a battle from its starting position to an All-Out Attack.
 
-- States are ordered by the SP spent so far plus an estimate of the SP still needed. The estimate never overestimates, so the first win the search finds is guaranteed to be the cheapest. For now the estimate is 0, which still finds the cheapest win but explores more states.
-- When several states are equally cheap, the search prefers the one closest to the goal: fewer standing enemies, and a next actor who can hit more of their weaknesses.
+- **Ordering states.** States are ordered by the cost so far plus an estimate of the SP still needed. For each standing enemy, the estimate takes the cheapest way anyone could knock it down: a normal attack, or a skill of any persona, since switching is free. A multi-target skill's cost is shared among the enemies it would knock down. The estimate is the largest of these per-enemy costs.
+- **Why the result is guaranteed best.** Every win has to knock down the most expensive enemy, and no one can do that more cheaply than its cheapest option, so the estimate never overestimates. The first win the search finds is therefore guaranteed to be the best one. This was also checked against uniform-cost search on the example battles and on 120 random battles.
+- **Ties.** When several states are equally good, the search prefers the one closest to the goal: fewer standing enemies, and a next actor who can hit more of their weaknesses.
 
-For the example battle in `bin/input.json`, the cheapest win costs 18 SP over 7 actions.
+For the example battle in `bin/input.json`, the best win costs 18 SP over 7 actions, with no wasted attacks.
 
 ## Running
 
@@ -59,19 +66,19 @@ The program checks the input, searches for the cheapest way to knock every enemy
 Battle begins:
 =============
 Junpei uses Agi (Hermes, Fire) on Maniacal Book. WEAK! Maniacal Book is down. One More!
-Junpei shifts to Yukari.
-Yukari uses Garu (Io, Wind) on Dark Eagle. WEAK! Dark Eagle is down. One More!
-Yukari attacks Steel Gigas (Pierce).
-Akihiko uses Zio (Polydeuces, Elec) on Steel Gigas. WEAK! Steel Gigas is down. One More!
-Akihiko shifts to Makoto.
+Junpei shifts to Makoto.
 Makoto uses Bufula (High Pixie, Ice) on Jealous Cupid. WEAK! Jealous Cupid is down. One More!
+Makoto shifts to Akihiko.
+Akihiko uses Zio (Polydeuces, Elec) on Steel Gigas. WEAK! Steel Gigas is down. One More!
+Akihiko shifts to Yukari.
+Yukari uses Garu (Io, Wind) on Dark Eagle. WEAK! Dark Eagle is down. One More!
 Total cost: 18 SP.
 
 Performance Notes
 ===============:
-Node generated: 21140
-Node expanded: 1587
-Search  time: 1.988119934000224
+Node generated: 10525
+Node expanded: 844
+Search time: 1.38156415200001
 ```
 
 The search time depends on the machine. If the input file is missing or invalid, or the battle is a [dead state](#dead-states), the program prints why and exits with status 1 without searching. If the search runs out of states without reaching an All-Out Attack, it prints `No solution found.` and also exits with status 1.
@@ -80,19 +87,19 @@ The search time depends on the machine. If the input file is missing or invalid,
 
 `battles/` holds ready-made inputs in three difficulty levels. Enemies come from the same dungeon area and level range within each battle. Protagonist personas use their real base stats and skills. Party members get the skills their persona has learned by the battle's level, with estimated stats.
 
-| Battle | Enemies | Setup | Cheapest win | Nodes expanded |
-|---|---|---|---|---|
-| `easy/easy_1` | 1 | 1 persona, Junpei, SEES advantage | 0 SP, 1 action | 1 |
-| `easy/easy_2` | 2 | 3 personas, Yukari, SEES advantage | 7 SP, 8 actions | 49 |
-| `easy/easy_3` | 3 | 3 personas, Yukari and Junpei, no advantage | 7 SP, 7 actions | 214 |
-| `medium/medium_1` | 3 | 3 personas, 2 party members, resistances | 10 SP, 12 actions | 221 |
-| `medium/medium_2` | 4 | 3 personas, Akihiko and Mitsuru, Shadow advantage | 15 SP, 13 actions | 638 |
-| `medium/medium_3` | 4 | same as `bin/input.json` | 18 SP, 7 actions | 1,587 |
-| `hard/hard_1` | 5 | 7 personas, full party, Shadow advantage | 21 SP, 17 actions | 6,458 |
-| `hard/hard_2` | 5 | 6 personas, Akihiko and Aigis, enemies that drain elements | 18 SP, 14 actions | 2,416 |
-| `hard/hard_3` | 5 | 12 personas, full party, Shadow advantage | 14 SP, 18 actions | 10,595 |
+| Battle | Enemies | Setup | Best win | Expanded: uniform-cost | Expanded: A* |
+|---|---|---|---|---|---|
+| `easy/easy_1` | 1 | 1 persona, Junpei, SEES advantage | 0 SP, 1 action | 1 | 1 |
+| `easy/easy_2` | 2 | 3 personas, Yukari, SEES advantage | 7 SP, 4 actions | 49 | 25 |
+| `easy/easy_3` | 3 | 3 personas, Yukari and Junpei, no advantage | 7 SP, 6 actions | 216 | 115 |
+| `medium/medium_1` | 3 | 3 personas, 2 party members, resistances | 10 SP, 6 actions | 221 | 128 |
+| `medium/medium_2` | 4 | 3 personas, Akihiko and Mitsuru, Shadow advantage | 15 SP, 10 actions | 632 | 388 |
+| `medium/medium_3` | 4 | same as `bin/input.json` | 18 SP, 7 actions | 1,590 | 844 |
+| `hard/hard_1` | 5 | 7 personas, full party, Shadow advantage | 21 SP, 15 actions | 6,462 | 4,476 |
+| `hard/hard_2` | 5 | 6 personas, Akihiko and Aigis, enemies that drain elements | 18 SP, 11 actions | 2,421 | 1,496 |
+| `hard/hard_3` | 5 | 12 personas, full party, Shadow advantage | 14 SP, 16 actions | 12,440 | 6,581 |
 
-The results come from the current search, where the SP estimate is 0. A better estimate lowers the number of expanded nodes but not the cheapest cost. To try a battle, pass its path, for example `python src/main.py battles/medium/medium_2.json`.
+"Uniform-cost" is the same search with the estimate set to 0. Both find the same best solutions, and the estimate cuts the number of expanded nodes by 31–49%. To try a battle, pass its path, for example `python src/main.py battles/medium/medium_2.json`.
 
 ## Input
 
