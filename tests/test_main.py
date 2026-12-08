@@ -14,7 +14,7 @@ def test_default_input():
     result = run()
     assert result.returncode == 0
     assert "Total cost: 18 SP." in result.stdout
-    assert "Node expanded:" in result.stdout
+    assert "Nodes expanded:" in result.stdout
 
 
 def test_input_file_argument():

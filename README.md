@@ -76,8 +76,8 @@ Total cost: 18 SP.
 
 Performance Notes
 ===============:
-Node generated: 10525
-Node expanded: 844
+Nodes generated: 10525
+Nodes expanded: 844
 Search time: 1.38156415200001
 ```
 
@@ -119,6 +119,13 @@ python -m pytest -m "not slow"   # skip the hard battles and the comparisons aga
 | `test_dead_state.py` | Dead states: an enemy with no weaknesses or a weakness nobody can hit is dead; a weakness reachable only by switching persona is not. |
 | `test_input_validation.py` | Each input rule produces an `Invalid input: ...` error naming the problem, including a missing file and broken JSON. |
 | `test_main.py` | Running `python src/main.py` end to end: the default input, an input file argument, and exit status 1 for a missing file or a dead state. |
+
+## Development process
+
+1. **Modeling.** A parser decodes the game's compact data formats and checks the input. A state holds only what changes during a battle (downed enemies, turn order, One More, Shift chain, the protagonist's persona), and characters generate the next states for their turn. States are copied cheaply and compared by value, so the search can recognize states it has already seen.
+2. **Search.** A* with an open and a closed set. The first version never finished: every Shift added an extra turn-order entry, so free actions produced endless new states. Tracking members who act out of turn made the state space finite. Ranking by SP, then actions, then wasted attacks removed pointless free attacks from the solutions.
+3. **Heuristic.** Several versions were checked against uniform-cost search. Earlier ones overestimated and returned more expensive solutions: taking the largest per-character cost, counting enemies that were already down, and looking only at the protagonist's equipped persona. The final per-enemy version always matches uniform-cost search.
+4. **Refactoring (in progress).** The checks used during development became the `pytest` suite, unused imports were removed, and the attack handlers now share one end-of-turn helper, with wasted attacks marked on the resulting state. The remaining items are listed below.
 
 ## Future work
 

@@ -38,7 +38,7 @@ class Character:
         return any(p.can_knock_down(target) for p in self.personas)
     
     def take_turn(self, state):
-        return self.handle_basic_attack(state) +self.handle_phase_shift(state) + self.handle_persona_usage(state) + self.switch_persona(state)
+        return self.handle_basic_attack(state) + self.handle_phase_shift(state) + self.handle_persona_usage(state) + self.switch_persona(state)
 
     def _in(self, state):
         return state.protagonist if self.is_protagonist else self
@@ -54,13 +54,13 @@ class Character:
                     copy.clear_1_more()
                     copy_protag.can_switch_persona = False
                     copy.push_front_to_turn_order(copy_protag)
-                    nodes.append((f"{self.name} switches to {persona.name}.", copy, PERSONA_SWITCH_COST,False))
+                    nodes.append((f"{self.name} switches to {persona.name}.", copy, PERSONA_SWITCH_COST))
         return nodes
     
     def handle_basic_attack(self,state):
         n = len(state.enemies)
         nodes = []
-        wasted = False
+
         for i in range(n):
             copy = state.clone()
             target = copy.enemies[i]
@@ -73,13 +73,8 @@ class Character:
                 desc += self._describe_knockdown([target])
                 copy.apply_1_more(self._in(copy))
             else:
-                copy.end_turn(self._in(copy))
-                wasted = True
-                copy.clear_1_more()
-                copy.clear_phase_shift_set()
-                if self.is_protagonist:
-                    copy.protagonist.can_switch_persona = True
-            nodes.append((desc, copy, self.normal_attack.get_cost(), wasted))
+                self.end_turn_wasted(copy)
+            nodes.append((desc, copy, self.normal_attack.get_cost()))
 
         return nodes
 
@@ -93,16 +88,15 @@ class Character:
                     copy.shift_phase(self._in(copy), copy_member)
                     if self.is_protagonist:
                         copy.protagonist.can_switch_persona = True  # shifting away ends his turn
-                    nodes.append((f"{self.name} shifts to {member.name}.", copy, PHASE_SHIFT_COST, False))
+                    nodes.append((f"{self.name} shifts to {member.name}.", copy, PHASE_SHIFT_COST))
         return nodes
     
     def handle_persona_usage(self, state):
         n = len(state.enemies)
+        skill_list = [skill for skill in self.equipped_persona.get_skills() if skill.is_damaging()]
         nodes = []
         
-        for skill in self.equipped_persona.get_skills():
-            if not skill.is_damaging():
-                continue
+        for skill in skill_list:
 
             if skill.is_single_target():
                 for i in range(n):
@@ -110,24 +104,17 @@ class Character:
                     target = copy.enemies[i]
                     was_down = target.is_down()
                     target.hit_enemy(skill)
-                    wasted = False
                     desc = self._describe_skill(skill, target.name)
                     if(target.is_down() and not was_down):
                         copy.apply_1_more(self._in(copy))
                         desc += self._describe_knockdown([target])
                     else:
-                        copy.end_turn(self._in(copy))
-                        copy.clear_1_more()
-                        copy.clear_phase_shift_set()
-                        wasted = True
-                        if self.is_protagonist:
-                            copy.protagonist.can_switch_persona = True
+                        self.end_turn_wasted(copy)
 
-                    nodes.append((desc, copy, skill.get_cost(), wasted))
+                    nodes.append((desc, copy, skill.get_cost()))
             else:
                 copy = state.clone()
                 desc = self._describe_skill(skill, "all foes")
-                wasted = False
                 hit_weakness = False
                 knocked_down = []
 
@@ -146,16 +133,20 @@ class Character:
                     desc += self._describe_knockdown(knocked_down)
 
                 if not hit_weakness:
-                    copy.end_turn(self._in(copy))
-                    copy.clear_1_more()
-                    copy.clear_phase_shift_set()
-                    wasted = True
-                    if self.is_protagonist:
-                        copy.protagonist.can_switch_persona = True
+                    self.end_turn_wasted(copy)
 
-                nodes.append((desc, copy, skill.get_cost(), wasted))
+                nodes.append((desc, copy, skill.get_cost()))
                 
         return nodes
+
+    def end_turn_wasted(self, state):
+        state.end_turn(self._in(state))
+        state.clear_1_more()
+        state.clear_phase_shift_set()
+        state.set_wasted()
+        if self.is_protagonist:
+            state.protagonist.can_switch_persona = True
+
 
     def cheapest_knockdown(self, enemy, enemies):
 

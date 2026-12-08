@@ -38,8 +38,8 @@ def main():
     
     print_search_result(path, cost)
     print("\nPerformance Notes\n===============:")
-    print("Node generated:", search.get_generated_node_count())
-    print("Node expanded:", search.get_expanded_node_count())
+    print("Nodes generated:", search.get_generated_node_count())
+    print("Nodes expanded:", search.get_expanded_node_count())
     print("Search time:", elapsed)
 
 def print_search_result(path,cost):

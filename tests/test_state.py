@@ -66,7 +66,7 @@ def test_state_space_is_finite_with_one_entry_per_actor(state):
         assert set(extra) == current.shifted_in and all(v == 1 for v in extra.values())
         if current.is_goal_state():
             continue
-        for _, child, _, _ in current.generate_neighbors():
+        for _, child, _ in current.generate_neighbors():
             if child not in seen:
                 seen.add(child)
                 queue.append(child)

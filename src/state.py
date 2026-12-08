@@ -9,6 +9,7 @@ class State:
         self.enemies = enemies
         self.advantage = advantage
         self.state_1_more = False
+        self.wasted = False
 
         #Remebers the current shift sequence.
         self.phase_shift_set = set()
@@ -133,6 +134,12 @@ class State:
 
     def clear_1_more(self):
         self.state_1_more = False
+
+    def set_wasted(self):
+        self.wasted = True
+
+    def is_wasted(self):
+        return self.wasted
     
     def __str__(self):
         lines = ["=== Protagonist ===  (* = equipped persona)"]
