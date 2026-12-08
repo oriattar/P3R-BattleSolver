@@ -1,5 +1,3 @@
-from math import e
-from re import S
 import random
 
 class Shadow:

@@ -27,7 +27,7 @@ class SearchNode:
 class SearchAlgorithm:
     def __init__(self,init_state):
         self.generated_counter = 0
-        self.expended_counter = 0
+        self.expanded_counter = 0
         self.init_state = init_state
         self.counter = itertools.count()
     def create_open_set(self):
@@ -63,7 +63,7 @@ class SearchAlgorithm:
         return self.generated_counter
 
     def get_expanded_node_count(self):
-        return self.expended_counter
+        return self.expanded_counter
     
     def search(self):
         open = self.create_open_set()
@@ -78,7 +78,7 @@ class SearchAlgorithm:
                 return self.reconstruct_path(current)
             
             self.add_to_closed(current, closed)
-            self.expended_counter += 1
+            self.expanded_counter += 1
 
             for data,child_state,cost,wasted in current.state.generate_neighbors():
                 child_node = SearchNode(child_state, data, cost, wasted, current)

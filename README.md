@@ -49,45 +49,6 @@ The AI uses A* search to find the **best** sequence of actions (see [what counts
 
 For the example battle in `bin/input.json`, the best win costs 18 SP over 7 actions, with no wasted attacks.
 
-## Development process
-
-The project was built in four stages. Each one built on the previous one, and some problems only showed up once the next stage ran.
-
-### 1. Problem modeling
-
-The first step was to turn the game's battle system into a well-defined search problem.
-
-- **Data.** The enemy and skill data use compact, game-specific formats: skills are keyed by ID, resistances are stored as one letter per element, and SP and HP costs share a single number. A parser decodes them into simple structures, and it is the only part of the program that knows these formats. All input rules are checked there, before anything is built.
-- **State.** A state holds what can change during a battle: which enemies are down, the turn order, whether a One More is active, the current Shift chain, and the protagonist's equipped persona and whether he can still switch this turn. Everything else (party members, personas and skills) is fixed and shared between states.
-- **Actions.** Each character generates the possible next states for their turn: normal attacks, skills, Shift and persona switching. These follow the game's rules: a One More only for a new knockdown, multi-target skills, Shadows getting back up.
-- **Copying and comparing states.** States are copied cheaply (only the parts that change) and compared by value, so the search can recognize a state it has already seen. Getting this right took several fixes. One example: copied states at first still pointed to the original enemies in the turn order, so a change in one branch leaked into others.
-
-### 2. Search
-
-With states and actions in place, the next step was A* search with an open set (a priority queue) and a closed set, minimizing total SP.
-
-- **A state space that never ended.** The first runs never finished. Because a Shift lets the receiver keep their normal turn, every Shift added an extra entry to the turn order. Free actions could therefore produce endless new states, and the search never reached states that cost SP. The fix tracks members acting out of turn, so the turn order keeps one entry per actor and the state space is finite.
-- **Correct comparisons.** Every part of a state must be included when two states are compared. When the protagonist's "can switch" flag was left out, different states were wrongly treated as the same one.
-- **Better-looking solutions.** The cheapest solutions sometimes contained pointless free attacks. Since only SP was minimized, the search had no reason to avoid them. The cost now ranks solutions by SP, then by number of actions, then by number of wasted attacks, all encoded in one number. These tie-breakers had to be part of the path cost itself: ordering alone wasn't enough, because the closed set keeps the first route it finds to a state.
-
-### 3. Heuristics
-
-The estimate of the SP still needed went through several versions. Each was checked against uniform-cost search (the same search with the estimate set to 0), which is guaranteed to find the best solution.
-
-- **Counting enemies** guided the search well, but it isn't measured in SP, so it was kept only as a tie-breaker.
-- **Each character's cheapest knockdown, taking the largest** expanded far fewer nodes but returned more expensive solutions on 4 of the 9 example battles. It overestimated: not every character needs to act, and a character who can't hit anything made the estimate infinite.
-- **Each enemy's cheapest knockdown, taking the largest** was the right structure. Two more bugs still made it overestimate: it included enemies that were already down, and it only looked at the protagonist's equipped persona, although he can switch for free. Random tests found the second bug, because none of the example battles triggered it.
-- **The final version** gives the same results as uniform-cost search on all example battles and 120 random ones, and expands 31–49% fewer nodes.
-
-### 4. Refactoring (in progress)
-
-With the behavior settled and the example battles as a regression check, the current stage is cleaning up the code:
-
-- removing unused imports and helpers left over from earlier stages
-- consistent naming, and clearer public methods where classes currently call each other's internal (`_`-prefixed) methods
-- caching the heuristic: it depends only on which enemies are down, so each value can be computed once per search
-- turning the checks used during development into `pytest` tests: battle rules, a finite state space, and comparing A* with uniform-cost search
-
 ## Running
 
 Run the program from the project root (it needs Python 3.10 or later):
@@ -139,6 +100,40 @@ The search time depends on the machine. If the input file is missing or invalid,
 | `hard/hard_3` | 5 | 12 personas, full party, Shadow advantage | 14 SP, 16 actions | 12,440 | 6,581 |
 
 "Uniform-cost" is the same search with the estimate set to 0. Both find the same best solutions, and the estimate cuts the number of expanded nodes by 31–49%. To try a battle, pass its path, for example `python src/main.py battles/medium/medium_2.json`.
+
+## Tests
+
+The `tests/` folder holds `pytest` tests. Run them from the project root:
+
+```bash
+python -m pytest                 # everything, about 2 minutes
+python -m pytest -m "not slow"   # skip the hard battles and the comparisons against uniform-cost search, about 10 seconds
+```
+
+| File | What it checks |
+|---|---|
+| `test_battles.py` | Every example battle still has the best solution listed in the table above (SP and number of actions), and `bin/input.json` is solved without wasted attacks. |
+| `test_optimality.py` | A* finds the same solution as uniform-cost search on every example battle and on 20 fixed random battles, and expands no more nodes. The heuristic is 0 for a finished battle and never above the best cost at the start. |
+| `test_rules.py` | The battle rules on small hand-made battles: One More only for a new knockdown, multi-target skills, non-damaging skills ignored, Shift, persona switching once per turn, and Shadows getting back up. |
+| `test_state.py` | Copied states are independent and compare correctly, and every reachable state of `bin/input.json` keeps one turn-order entry per actor, which is what makes the search finish. |
+| `test_dead_state.py` | Dead states: an enemy with no weaknesses or a weakness nobody can hit is dead; a weakness reachable only by switching persona is not. |
+| `test_input_validation.py` | Each input rule produces an `Invalid input: ...` error naming the problem, including a missing file and broken JSON. |
+| `test_main.py` | Running `python src/main.py` end to end: the default input, an input file argument, and exit status 1 for a missing file or a dead state. |
+
+## Future work
+
+**Refactoring**
+
+- Remove helpers left over from earlier versions, such as the comparison methods on `SearchNode`. The search's priority queue never compares nodes directly.
+- Use consistent naming, and give classes clear public methods instead of calling each other's internal (`_`-prefixed) ones. For example, `Loader` currently calls `Parser._parseInput()`.
+- Cache the heuristic. Its value depends only on which enemies are down, so each value could be computed once per search instead of once per state. This would mainly speed up the hard battles.
+
+**Closer to the game**
+
+- **Other resistances.** Only weaknesses matter right now. Hitting an enemy that nulls, repels or drains an element has no downside. In the game these waste the action or hurt the attacker.
+- **Persona switching during a One More.** Switching currently cancels the One More, so the protagonist can't Shift afterwards. In the game, switching doesn't end it.
+- **Limited SP and HP.** Each character has unlimited SP, and physical skills, which cost HP in the game, cost nothing. Tracking SP and HP per character would turn some solutions into impossible ones.
+- **Shadow actions.** Shadows only get back up and "attack" a random target with no effect. Their real skills could change the battle, for example by buffing or by targeting a weakness of the party.
 
 ## Input
 

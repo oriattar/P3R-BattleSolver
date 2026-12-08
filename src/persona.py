@@ -1,7 +1,3 @@
-
-import skill
-
-
 STR = 0
 MAG = 1
 END = 2

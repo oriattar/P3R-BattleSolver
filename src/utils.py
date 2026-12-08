@@ -1,6 +1,4 @@
-import json
-import utils
-ELEMENTS = ["Slash", "Strike", "Pierce", "Fire", "Ice",
+ELEMENTS =["Slash", "Strike", "Pierce", "Fire", "Ice",
             "Elec", "Wind", "Light", "Dark", "Almighty"]
 
 PROTAGONIST_NAME = "Makoto"

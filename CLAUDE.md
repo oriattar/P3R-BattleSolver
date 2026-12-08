@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Turns the *Persona 3 Reload* battle system into a puzzle: hitting an enemy's weakness knocks it down, and the goal state is every enemy down (an All-Out Attack). The aim is an AI that uses heuristic search to find a sequence of actions from the start state to that goal. Successor generation (`State.generate_neighbors`) works. `src/search.py` has an A* search (`SearchAlgorithm`) with an admissible SP heuristic. It minimizes, in order, SP, then number of actions, then wasted attacks. For `bin/input.json` it finds 18 SP in 7 actions with 0 wasted attacks (844 expansions, about 1.5 s). The whole reachable state space for that input is finite (~1.8k states). `main.py` runs the whole pipeline: validate input, build the initial state, stop if it's dead, search, print the path, total SP and node counts. The battle rules the generator implements are written up for users in README.md ("Battle rules"); keep that section in sync when the rules change. README also has a "Development process" section (modeling → search → heuristics → refactoring). The project is currently in the refactoring stage, so changes should keep behavior identical: same SP, actions and node counts on `battles/`. Update the refactoring list there as items get done.
+Turns the *Persona 3 Reload* battle system into a puzzle: hitting an enemy's weakness knocks it down, and the goal state is every enemy down (an All-Out Attack). The aim is an AI that uses heuristic search to find a sequence of actions from the start state to that goal. Successor generation (`State.generate_neighbors`) works. `src/search.py` has an A* search (`SearchAlgorithm`) with an admissible SP heuristic. It minimizes, in order, SP, then number of actions, then wasted attacks. For `bin/input.json` it finds 18 SP in 7 actions with 0 wasted attacks (844 expansions, about 1.5 s). The whole reachable state space for that input is finite (~1.8k states). `main.py` runs the whole pipeline: validate input, build the initial state, stop if it's dead, search, print the path, total SP and node counts. The battle rules the generator implements are written up for users in README.md ("Battle rules"); keep that section in sync when the rules change. README has a "Future work" section (open refactoring items, and game rules not modeled yet). Refactoring changes must keep behavior identical: same SP, actions and node counts on `battles/` (the tests check this). Remove items from that list as they get done.
 
 ## Commands
 
@@ -25,7 +25,25 @@ Exit status 1 (message, no search) for an `InputError` (including a missing inpu
 python -c "import sys, random; sys.path.insert(0,'src'); random.seed(0); sys.argv = ['main.py', 'bin/input.json']; import main; main.main()"
 ```
 
-Python 3.10 (dev container). `pytest` is installed but there are no tests yet. To exercise code ad hoc, put `src` on the path: `python -c "import sys; sys.path.insert(0,'src'); from parser import Parser; ..."`. Note `src/parser.py` would shadow the stdlib `parser` module on Python < 3.10.
+Tests (`tests/`, config in `pytest.ini`):
+
+```bash
+python -m pytest                          # all 80 tests, ~2 min
+python -m pytest -m "not slow"            # 72 fast tests, ~10 s: run these after every change
+python -m pytest tests/test_rules.py -k shift   # a single test file / matching tests
+```
+
+- **Slow tests:** tests marked `slow` cover the hard battles and the A*-vs-uniform-cost comparisons (hard battles plus 20 fixed random battles). Run the full suite before committing a change to the search, heuristic or rules.
+- **`conftest.py`:** puts `src/` on `sys.path` and provides the shared helpers.
+  - `load_state(path)` builds the initial state exactly as `main.py` does, with `random.seed(0)`.
+  - `solve(state)` returns `(sp, actions, path, alg)`.
+  - The `make_state(dict)` / `write_input(dict)` fixtures write an input dict to a temp file.
+  - `base_input` is a fresh copy of `bin/input.json`.
+  - `persona` / `member` / `battle` build small hand-made battles. With SEES advantage and an empty party, Makoto acts first.
+  - `find(neighbors, *words)` picks the single action whose description contains those words.
+- **Expected results:** `test_battles.EXPECTED` must stay in sync with the README "Example battles" table.
+
+Python 3.10 (dev container). To exercise code ad hoc, put `src` on the path: `python -c "import sys; sys.path.insert(0,'src'); from parser import Parser; ..."`. Note `src/parser.py` would shadow the stdlib `parser` module on Python < 3.10.
 
 ## Architecture
 
@@ -72,5 +90,5 @@ States compare and hash by value (`State.__eq__` / `__hash__`, built on value-ba
 
 - `data/enemy-data.json`: dict keyed by enemy name; `resists` is a 10-char string in `ELEMENTS` order, `ailments` is 6 chars (Charm, Poison, Distress, Confuse, Fear, Rage).
 - `data/skill-data.json`: dict keyed by skill ID (see Parser above).
-- `battles/{easy,medium,hard}/*.json`: example inputs in the same format, all valid, not dead and solved by the current search. The README's "Example battles" table lists the expected best SP, number of actions, and nodes expanded for uniform-cost search (h = 0) and for A*, so use it as a regression check. After changing the search or heuristic, SP and actions must not change unless the rules or the cost order did. A new heuristic must never give a higher SP than uniform-cost search; compare by setting `Heuristic.evaluate` to `lambda s: 0`. `medium_3` is a copy of `bin/input.json`. Party stats are estimates (~3 stat points per level from the persona's base stats); everything else is real game data.
+- `battles/{easy,medium,hard}/*.json`: example inputs in the same format, all valid, not dead and solved by the current search. The README's "Example battles" table lists the expected best SP, number of actions, and nodes expanded for uniform-cost search (h = 0) and for A*, so use it as a regression check: `tests/test_battles.py` and `tests/test_optimality.py` automate this. After changing the search or heuristic, SP and actions must not change unless the rules or the cost order did. A new heuristic must never give a higher SP than uniform-cost search; `test_optimality.py` compares by setting `Heuristic.evaluate` to `lambda state: 0`. `medium_3` is a copy of `bin/input.json`. Party stats are estimates (~3 stat points per level from the persona's base stats); everything else is real game data.
 - `bin/input.json` (the default input; any file in this format can be passed as the argument): `personas` (1–12, each `{name, stats[5], skills[≤8]}`), `party` (≤3, each `{name, persona, stats[5], skills[≤8]}`), `enemies` (1–5 names), `advantage` (`1` SEES / `0` none / `-1` Shadow). Names must match the data files exactly. Full format is in `README.md`; keep it in sync when input rules change.

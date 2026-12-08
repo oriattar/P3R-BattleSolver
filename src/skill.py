@@ -1,7 +1,4 @@
-from math import e
-
 import utils
-from shadow import Shadow
 
 NAME = 0
 ELEMENT = 1

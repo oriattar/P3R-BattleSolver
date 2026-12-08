@@ -2,7 +2,6 @@ from shadow import Shadow
 
 class Heuristic:
     @staticmethod
-
     def tie_breaker_value(state):
         enemies = state.enemies
         enemies_down = sum(1 for enemy in enemies if enemy.is_down())
@@ -20,6 +19,7 @@ class Heuristic:
         
         return standing - can_knock_count
 
+    @staticmethod
     def evaluate(state):
         characters = list(state.party.values()) + [state.protagonist]
         worst = 0
