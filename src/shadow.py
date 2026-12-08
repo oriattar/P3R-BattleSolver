@@ -21,6 +21,9 @@ class Shadow:
 
     def is_weak_to(self, element):
         return element in self.weaknesses
+    
+    def can_knockdown(self, skill):
+        return self.is_weak_to(skill.get_element()) and not self.down
 
     def is_down(self):
         return self.down

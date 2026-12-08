@@ -21,4 +21,12 @@ class Heuristic:
         return standing - can_knock_count
 
     def evaluate(state):
-        return 0
+        characters = list(state.party.values()) + [state.protagonist]
+        worst = 0
+        for enemy in state.enemies:
+            if not enemy.is_down():
+                minimal_cost = float('inf')
+                for character in characters:
+                    minimal_cost = min(minimal_cost, character.cheapest_knockdown(enemy, state.enemies))
+                worst = max(worst, minimal_cost)
+        return worst

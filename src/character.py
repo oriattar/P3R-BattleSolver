@@ -150,7 +150,25 @@ class Character:
                 nodes.append((desc, copy, skill.get_cost()))
                 
         return nodes
-    
+
+    def cheapest_knockdown(self, enemy, enemies):
+
+        if enemy.can_knockdown(self.normal_attack):
+            return 0
+        cheapest = float('inf')
+        for persona in self.personas:
+            for skill in persona.skills:
+                if skill.is_single_target():
+                    if enemy.can_knockdown(skill):
+                        cheapest = min(cheapest, skill.get_cost())
+                else:
+                    if enemy.can_knockdown(skill):
+                        knockable = sum(1 for e in enemies if e.can_knockdown(skill))
+                        if knockable > 0:
+                            cheapest = min(cheapest, skill.get_cost()/knockable)
+
+        return cheapest
+            
     def __eq__(self, other):
         if not isinstance(other, Character):
             return False

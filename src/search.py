@@ -2,16 +2,16 @@ import heapq
 import itertools
 import heuristic
 
+SCALE = 1000
 class SearchNode:
     def __init__(self, state,data, g, parent=None):
         self.data = data
         self.state = state
         self.parent = parent
-        if parent is None:
-            self.g = g
-        else:
-            self.g = parent.g + g
-        self.h = heuristic.Heuristic.evaluate(state)
+
+        step = g * SCALE + 1 if parent is not None else 0 #Scale to favor path with less steps
+        self.g = (parent.g if parent else 0) + step
+        self.h = heuristic.Heuristic.evaluate(state) * SCALE
         self.f = self.g + self.h
 
     def __lt__(self, other):
@@ -91,4 +91,4 @@ class SearchAlgorithm:
             path.append(node.data)
             node = node.parent
         path.reverse()
-        return (path, found.g)
+        return (path, int(found.g / SCALE))
