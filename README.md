@@ -95,11 +95,12 @@ The search time depends on the machine. If the input file is missing or invalid,
 | `medium/medium_1` | 3 | 3 personas, 2 party members, resistances | 10 SP, 6 actions | 221 | 128 |
 | `medium/medium_2` | 4 | 3 personas, Akihiko and Mitsuru, Shadow advantage | 15 SP, 10 actions | 632 | 388 |
 | `medium/medium_3` | 4 | same as `bin/input.json` | 18 SP, 7 actions | 1,590 | 844 |
+| `medium/medium_4` | 4 | 3 personas, Junpei and Yukari, three enemies share a Fire weakness (a multi-target skill pays off) | 18 SP, 3 actions | 287 | 219 |
 | `hard/hard_1` | 5 | 7 personas, full party, Shadow advantage | 21 SP, 15 actions | 6,462 | 4,476 |
 | `hard/hard_2` | 5 | 6 personas, Akihiko and Aigis, enemies that drain elements | 18 SP, 11 actions | 2,421 | 1,496 |
 | `hard/hard_3` | 5 | 12 personas, full party, Shadow advantage | 14 SP, 16 actions | 12,440 | 6,581 |
 
-"Uniform-cost" is the same search with the estimate set to 0. Both find the same best solutions, and the estimate cuts the number of expanded nodes by 31–49%. To try a battle, pass its path, for example `python src/main.py battles/medium/medium_2.json`.
+"Uniform-cost" is the same search with the estimate set to 0. Both find the same best solutions, and the estimate cuts the number of expanded nodes by 24–49%. To try a battle, pass its path, for example `python src/main.py battles/medium/medium_2.json`.
 
 ## Tests
 

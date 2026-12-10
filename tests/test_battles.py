@@ -11,6 +11,7 @@ EXPECTED = {
     "medium/medium_1": (10, 6),
     "medium/medium_2": (15, 10),
     "medium/medium_3": (18, 7),
+    "medium/medium_4": (18, 3),
     "hard/hard_1": (21, 15),
     "hard/hard_2": (18, 11),
     "hard/hard_3": (14, 16),

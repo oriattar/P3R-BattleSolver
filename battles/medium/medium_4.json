@@ -1,0 +1,35 @@
+{
+  "personas": [
+    {
+      "name": "Hua Po",
+      "stats": [8, 21, 13, 17, 11],
+      "skills": ["Agilao", "Maragion", "Fire Boost"]
+    },
+    {
+      "name": "Jack Frost",
+      "stats": [8, 12, 10, 10, 8],
+      "skills": ["Bufu", "Pulinpa"]
+    },
+    {
+      "name": "Angel",
+      "stats": [8, 9, 7, 9, 8],
+      "skills": ["Garu", "Dia"]
+    }
+  ],
+  "party": [
+    {
+      "name": "Junpei",
+      "persona": "Hermes",
+      "stats": [16, 6, 11, 14, 6],
+      "skills": ["Power Slash", "Bash", "Rakukaja"]
+    },
+    {
+      "name": "Yukari",
+      "persona": "Io",
+      "stats": [9, 15, 7, 11, 11],
+      "skills": ["Garu", "Dia", "Patra"]
+    }
+  ],
+  "enemies": ["Maniacal Book", "Enslaved Beast", "Sky Balance", "Jealous Cupid"],
+  "advantage": 1
+}
